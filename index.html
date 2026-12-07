@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>ENSURE VR — Rapid Structural Triage</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14181d; color: #f3f4f6; font-family: "Segoe UI", system-ui, Arial, sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: radial-gradient(ellipse at 50% 40%, #131b29, #05070b 75%); z-index: 10; }
+  #card { max-width: 640px; width: 100%; background: #f6f7f9; color: #14202f; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+  #card header { background: #0f2340; color: #fff; padding: 22px 28px; }
+  #card header small { letter-spacing: .14em; text-transform: uppercase; opacity: .75; font-size: 12px; }
+  #card h1 { margin: 6px 0 0; font-size: 30px; line-height: 1.15; }
+  #card .body { padding: 22px 28px 26px; font-size: 16px; line-height: 1.5; }
+  #card .body p { margin: 0 0 12px; }
+  .tags { display: flex; gap: 8px; margin: 14px 0 20px; flex-wrap: wrap; }
+  .tag { font-weight: 700; font-size: 13px; padding: 6px 10px; border-radius: 6px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 13px 22px; cursor: pointer; }
+  button.primary { background: #0f2340; color: #fff; }
+  button.secondary { background: #e3e7ee; color: #0f2340; }
+  button:disabled { opacity: .45; cursor: default; }
+  #status { font-size: 13px; color: #5b6676; margin-top: 14px; }
+  #hud { position: fixed; left: 14px; bottom: 12px; font-size: 13px; background: rgba(12,18,28,.62); padding: 8px 12px; border-radius: 8px; display: none; pointer-events: none; }
+  #ui { position: fixed; right: 14px; bottom: 14px; width: min(47vw, 600px); border-radius: 12px; overflow: hidden; display: none; z-index: 4;
+    box-shadow: 0 14px 44px rgba(0,0,0,.45); outline: 1px solid rgba(15,35,64,.35); }
+  #ui.big { left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); width: min(94vw, 1000px, 128vh); box-shadow: 0 0 0 200vmax rgba(8,10,18,.45), 0 24px 80px rgba(0,0,0,.6); }
+  #ui canvas { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  @media (max-width: 720px) { #ui { width: calc(100vw - 20px); right: 10px; bottom: 10px; } }
+  #controls { position: fixed; left: 14px; bottom: 14px; display: none; z-index: 4; gap: 14px; align-items: flex-end; color: #eef1f5; user-select: none; }
+  #pad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 46px); gap: 5px; }
+  #pad button { padding: 0; font-size: 20px; border-radius: 9px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); touch-action: none; }
+  #pad button.on, #pad button:active { background: #8fdcff; color: #0f2340; }
+  #pad .u { grid-column: 2; grid-row: 1; } #pad .l { grid-column: 1; grid-row: 2; } #pad .d { grid-column: 2; grid-row: 2; } #pad .r { grid-column: 3; grid-row: 2; }
+  #legend { font-size: 12.5px; line-height: 1.75; background: rgba(12,18,28,.66); padding: 8px 12px; border-radius: 9px; pointer-events: none; }
+  #legend kbd { font: inherit; font-weight: 700; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 0 5px; margin-right: 2px; }
+  @media (max-width: 720px) { #controls { bottom: auto; top: 10px; left: 10px; } #legend { display: none; } }
+  #voiceBtn { position: fixed; left: 14px; top: 12px; display: none; z-index: 5; padding: 7px 12px; font-size: 13px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+  #gfxBtn { position: fixed; left: 14px; top: 50px; display: none; z-index: 5; padding: 7px 12px; font-size: 13px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+  #vrTop { position: fixed; right: 14px; top: 12px; display: none; z-index: 5; }
+  #flash { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); background: rgba(160,30,24,.9); color: #fff; font-weight: 800; letter-spacing: .08em; text-align: center; max-width: 70vw;
+    padding: 10px 22px; border-radius: 8px; display: none; pointer-events: none; font-size: 20px; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="overlay">
+  <div id="card">
+    <header><small>ENSURE · VR training scenario</small><h1>Earthquake: the first street</h1></header>
+    <div class="body">
+      <p>A ten-minute training scenario for the ENSURE programme. Choose how you want to run it.</p>
+      <div class="btns">
+        <button class="primary" id="startBtn" disabled>Loading…</button>
+        <button class="secondary" id="vrBtn" disabled>Enter VR</button>
+      </div>
+      <div id="status">Sound on. Controls are shown on screen once you start.<br>Headset: left stick walks, right stick turns, trigger selects or teleports.</div>
+    </div>
+  </div>
+</div>
+<button class="secondary" id="vrTop">Enter VR</button>
+<button id="voiceBtn">Voice: on</button>
+<button id="gfxBtn" title="Graphics quality: auto picks a level from a quick speed test on this device">Graphics: auto</button>
+<div id="controls">
+  <div id="pad">
+    <button class="u" data-code="ArrowUp" aria-label="Walk forward">▲</button>
+    <button class="l" data-code="ArrowLeft" aria-label="Turn left">◀</button>
+    <button class="d" data-code="ArrowDown" aria-label="Walk back">▼</button>
+    <button class="r" data-code="ArrowRight" aria-label="Turn right">▶</button>
+  </div>
+  <div id="legend">
+    <div><kbd>↑</kbd><kbd>↓</kbd> walk &nbsp; <kbd>←</kbd><kbd>→</kbd> turn &nbsp; <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> also work</div>
+    <div><kbd>Drag</kbd> look around &nbsp; <kbd>Click</kbd> inspect, talk, place</div>
+    <div><kbd>Click the ground</kbd> walk there</div>
+  </div>
+</div>
+<div id="ui"></div>
+<div id="flash">AFTERSHOCK</div>
+<script type="module" src="./js/app.js?v=0717bfd160"></script>
+<!-- Character models: Microsoft Rocketbox Avatar Library.
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<!-- Cars: Fairheaven LT '80, Fairheaven SW '84, Kiri '86 and Shvan '92 by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified for this scene. -->
+<!-- Built with three.js (https://threejs.org), MIT License, Copyright the three.js authors. -->
+</body>
+</html>
