@@ -10,14 +10,29 @@
   canvas { display: block; touch-action: none; }
   #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px;
     background: radial-gradient(ellipse at 50% 40%, #131b29, #05070b 75%); z-index: 10; }
-  #card { max-width: 640px; width: 100%; background: #f6f7f9; color: #14202f; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
-  #card header { background: #0f2340; color: #fff; padding: 22px 28px; }
-  #card header small { letter-spacing: .14em; text-transform: uppercase; opacity: .75; font-size: 12px; }
-  #card h1 { margin: 6px 0 0; font-size: 30px; line-height: 1.15; }
-  #card .body { padding: 22px 28px 26px; font-size: 16px; line-height: 1.5; }
-  #card .body p { margin: 0 0 12px; }
-  .tags { display: flex; gap: 8px; margin: 14px 0 20px; flex-wrap: wrap; }
-  .tag { font-weight: 700; font-size: 13px; padding: 6px 10px; border-radius: 6px; }
+  #card { max-width: 720px; width: 100%; max-height: calc(100vh - 32px); overflow: auto; background: #fff; color: #14202f; border-radius: 16px; box-shadow: 0 24px 80px rgba(0,0,0,.5); position: relative; }
+  #card .hero { text-align: center; padding: 22px 28px 4px; }
+  #card .hero img { height: 112px; width: auto; display: block; margin: 0 auto 6px; }
+  #card .hero small { letter-spacing: .16em; text-transform: uppercase; color: #5b6676; font-size: 12px; font-weight: 600; }
+  #card h1 { margin: 4px 0 6px; font-size: 30px; line-height: 1.15; color: #0f2340; }
+  #card .hero p { margin: 0 auto; max-width: 520px; color: #3d4756; font-size: 15.5px; line-height: 1.5; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 28px 8px; }
+  .choice { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 14px 16px; border-radius: 14px; text-align: center;
+    background: #f1f4f8; color: #0f2340; border: 2px solid #dfe5ee; transition: transform .12s, border-color .12s, background .12s; }
+  .choice:not(:disabled):hover { transform: translateY(-2px); border-color: #0f2340; background: #e9eef5; }
+  .choice.main { background: #0f2340; color: #fff; border-color: #0f2340; }
+  .choice.main:not(:disabled):hover { background: #173257; }
+  .choice svg { width: 84px; height: 60px; }
+  .choice .lbl { font-size: 18px; font-weight: 800; }
+  .choice .sub { font-size: 13px; font-weight: 500; opacity: .72; line-height: 1.35; }
+  #card #status { margin: 6px 28px 0; text-align: center; font-size: 13px; color: #5b6676; }
+  .partners { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 18px; padding: 14px 28px 16px; border-top: 1px solid #e6eaf0; }
+  .partners .dev { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #5b6676; }
+  .partners .dev img { height: 34px; width: auto; }
+  .partners .eu { height: 40px; width: auto; }
+  #build { text-align: right; padding: 0 14px 8px; margin-top: -6px; font: 10.5px/1.2 ui-monospace, Consolas, monospace; color: #a3acb9; letter-spacing: .02em; user-select: all; }
+  @media (max-height: 700px) { #card .hero { padding-top: 14px; } #card .hero img { height: 72px; } #card h1 { font-size: 25px; } .choices { padding-top: 14px; } .choice { padding: 12px 12px 12px; } .choice svg { height: 46px; } .partners { margin-top: 10px; padding-top: 10px; padding-bottom: 10px; } }
+  @media (max-width: 560px) { .choices { grid-template-columns: 1fr; } #card .hero img { height: 84px; } #card h1 { font-size: 25px; } .partners { justify-content: center; } }
   .btns { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   button { font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 13px 22px; cursor: pointer; }
   button.primary { background: #0f2340; color: #fff; }
@@ -49,15 +64,38 @@
 <body>
 <div id="overlay">
   <div id="card">
-    <header><small>ENSURE · VR training scenario</small><h1>Earthquake: the first street</h1></header>
-    <div class="body">
+    <div class="hero">
+      <img src="assets/brand/ensure.jpg" alt="ENSURE">
+      <small>VR training scenario</small>
+      <h1>Earthquake: the first street</h1>
       <p>A ten-minute training scenario for the ENSURE programme. Choose how you want to run it.</p>
-      <div class="btns">
-        <button class="primary" id="startBtn" disabled>Loading…</button>
-        <button class="secondary" id="vrBtn" disabled>Enter VR</button>
-      </div>
-      <div id="status">Sound on. Controls are shown on screen once you start.<br>Headset: left stick walks, right stick turns, trigger selects or teleports.</div>
     </div>
+    <div class="choices">
+      <button class="choice main" id="startBtn" disabled>
+        <svg viewBox="0 0 84 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+          <rect x="4" y="4" width="76" height="52" rx="6"/><path d="M4 16h76"/>
+          <circle cx="12" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="26" cy="10" r="1.8" fill="currentColor" stroke="none"/>
+          <path d="M36 27l14 9-14 9z" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="lbl">Loading…</span>
+        <span class="sub">On this screen: mouse and keyboard, or touch</span>
+      </button>
+      <button class="choice" id="vrBtn" disabled>
+        <svg viewBox="0 0 84 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M10 18c0-3 2-5 5-5h54c3 0 5 2 5 5v20c0 3-2 5-5 5H55l-6-8c-2-3-5-3-7-3s-5 0-7 3l-6 8H15c-3 0-5-2-5-5z"/>
+          <path d="M10 25H4v8h6M74 25h6v8h-6"/>
+          <ellipse cx="27" cy="28" rx="8" ry="6"/><ellipse cx="57" cy="28" rx="8" ry="6"/>
+        </svg>
+        <span class="lbl">Enter VR</span>
+        <span class="sub">In a headset such as Meta Quest: sticks and trigger</span>
+      </button>
+    </div>
+    <div id="status">Sound on. Controls are shown once you start.</div>
+    <div class="partners">
+      <div class="dev">Developed by <img src="assets/brand/readlab.png" alt="ReadLab, Research Innovation and Development Lab"></div>
+      <img class="eu" src="assets/brand/eu-cofunded.png" alt="Co-funded by the European Union">
+    </div>
+    <div id="build" title="Build version">v3-easy · 2026-12-08 11:31 · 52e2759</div>
   </div>
 </div>
 <button class="secondary" id="vrTop">Enter VR</button>
@@ -78,7 +116,7 @@
 </div>
 <div id="ui"></div>
 <div id="flash">AFTERSHOCK</div>
-<script type="module" src="./js/app.js?v=5c55544fbe"></script>
+<script type="module" src="./js/app.js?v=b5af78cf5a"></script>
 <!-- Character models: Microsoft Rocketbox Avatar Library.
 MIT License
 
