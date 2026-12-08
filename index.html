@@ -85,6 +85,23 @@
     /* the arrow pad takes the top-left corner on a phone: the two toggles move to the top-right */
     #voiceBtn, #gfxBtn { left: auto; right: calc(10px + env(safe-area-inset-right)); } #vrTop { top: calc(88px + env(safe-area-inset-top)); }
   }
+  /* touch screens (step 3): a floating thumb joystick on the left of the street, look by dragging on the right,
+     two turn buttons as the one-tap way to turn; all placed by script so they stay clear of the panel */
+  #safe { position: fixed; top: env(safe-area-inset-top); right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left); visibility: hidden; pointer-events: none; }
+  #stick { position: fixed; left: 0; top: 0; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; display: none; z-index: 3; pointer-events: none;
+    border: 2px solid rgba(255,255,255,.6); background: radial-gradient(circle, rgba(15,35,64,.18), rgba(15,35,64,.42)); }
+  #stick .knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(143,220,255,.92); box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+  #stick.rest { opacity: .6; } #stick.rest .knob { background: rgba(255,255,255,.75); }
+  #stick .cap { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 4px; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+  #stick:not(.rest) .cap { display: none; }
+  #lookHint { position: fixed; display: none; z-index: 3; pointer-events: none; transform: translate(-50%, -50%); font-size: 13px; font-weight: 700; color: #fff;
+    background: rgba(12,18,28,.55); padding: 6px 11px; border-radius: 16px; white-space: nowrap; }
+  body.touch #legend { display: none; }
+  body.touch #pad { grid-template-columns: repeat(2, 54px); grid-template-rows: 54px; gap: 8px; }
+  body.touch #pad .u, body.touch #pad .d { display: none; }
+  body.touch #pad .l { grid-column: 1; grid-row: 1; } body.touch #pad .r { grid-column: 2; grid-row: 1; }
+  #undo { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); display: none; z-index: 5; min-height: 48px; padding: 10px 20px; font-size: 16px;
+    background: #fff; color: #0f2340; box-shadow: 0 6px 22px rgba(0,0,0,.4); }
   #flash { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); background: rgba(160,30,24,.9); color: #fff; font-weight: 800; letter-spacing: .08em; text-align: center; max-width: 70vw;
     padding: 10px 22px; border-radius: 8px; display: none; pointer-events: none; font-size: 20px; }
 </style>
@@ -125,7 +142,7 @@
       <div class="dev">Developed by <img src="assets/brand/readlab.png" alt="ReadLab, Research Innovation and Development Lab"></div>
       <img class="eu" src="assets/brand/eu-cofunded.png" alt="Co-funded by the European Union">
     </div>
-    <div id="build" title="Build version">v3-easy · 2026-12-08 13:51 · 8ca4961</div>
+    <div id="build" title="Build version">v3-easy · 2026-12-08 17:10 · dc3a6f8</div>
   </div>
 </div>
 <button class="secondary" id="vrTop">Enter VR</button>
@@ -144,9 +161,13 @@
     <div><kbd>Click the ground</kbd> walk there</div>
   </div>
 </div>
+<div id="safe"></div>
+<div id="stick" aria-hidden="true"><div class="knob"></div><div class="cap">Walk</div></div>
+<div id="lookHint" aria-hidden="true">Drag here to look</div>
+<button id="undo">↶  Undo</button>
 <div id="ui"></div>
 <div id="flash">AFTERSHOCK</div>
-<script type="module" src="./js/app.js?v=576fa551aa"></script>
+<script type="module" src="./js/app.js?v=3915505f60"></script>
 <!-- Character models: Microsoft Rocketbox Avatar Library.
 MIT License
 
