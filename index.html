@@ -25,6 +25,16 @@
   .choice svg { width: 84px; height: 60px; }
   .choice .lbl { font-size: 18px; font-weight: 800; }
   .choice .sub { font-size: 13px; font-weight: 500; opacity: .72; line-height: 1.35; }
+  /* the loading bar shows from the first paint: it creeps on its own while the scripts download, then follows real progress */
+  #load { margin: 4px 28px 0; display: flex; align-items: center; gap: 12px; transition: opacity .5s; }
+  #load .track { flex: 1; height: 8px; border-radius: 99px; background: #e6eaf0; overflow: hidden; }
+  #load i { display: block; height: 100%; width: 3%; border-radius: 99px; background: linear-gradient(90deg, #2f5d8a, #0f2340); position: relative; overflow: hidden;
+    animation: creep 9s cubic-bezier(.15,.6,.3,1) forwards; }
+  #load i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 0 35%, rgba(255,255,255,.45) 50%, transparent 65% 100%); animation: shine 1.3s linear infinite; }
+  #load span { font-size: 12.5px; color: #5b6676; min-width: 150px; white-space: nowrap; }
+  #load.done { opacity: 0; }
+  @keyframes creep { from { width: 3%; } to { width: 35%; } }
+  @keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
   #card #status { margin: 6px 28px 0; text-align: center; font-size: 13px; color: #5b6676; }
   .partners { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 18px; padding: 14px 28px 16px; border-top: 1px solid #e6eaf0; }
   .partners .dev { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #5b6676; }
@@ -77,7 +87,7 @@
           <circle cx="12" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="26" cy="10" r="1.8" fill="currentColor" stroke="none"/>
           <path d="M36 27l14 9-14 9z" fill="currentColor" stroke="none"/>
         </svg>
-        <span class="lbl">Loading…</span>
+        <span class="lbl">Start in browser</span>
         <span class="sub">On this screen: mouse and keyboard, or touch</span>
       </button>
       <button class="choice" id="vrBtn" disabled>
@@ -90,12 +100,13 @@
         <span class="sub">In a headset such as Meta Quest: sticks and trigger</span>
       </button>
     </div>
+    <div id="load"><div class="track"><i id="loadFill"></i></div><span id="loadText">Loading the street…</span></div>
     <div id="status">Sound on. Controls are shown once you start.</div>
     <div class="partners">
       <div class="dev">Developed by <img src="assets/brand/readlab.png" alt="ReadLab, Research Innovation and Development Lab"></div>
       <img class="eu" src="assets/brand/eu-cofunded.png" alt="Co-funded by the European Union">
     </div>
-    <div id="build" title="Build version">v3-easy · 2026-12-08 11:42 · 1f195f1</div>
+    <div id="build" title="Build version">v3-easy · 2026-12-08 12:05 · e302b43</div>
   </div>
 </div>
 <button class="secondary" id="vrTop">Enter VR</button>
@@ -116,7 +127,7 @@
 </div>
 <div id="ui"></div>
 <div id="flash">AFTERSHOCK</div>
-<script type="module" src="./js/app.js?v=3607be7055"></script>
+<script type="module" src="./js/app.js?v=46d2ae2e1c"></script>
 <!-- Character models: Microsoft Rocketbox Avatar Library.
 MIT License
 
