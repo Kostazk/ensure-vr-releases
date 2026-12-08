@@ -32,10 +32,16 @@
     background: repeating-linear-gradient(90deg, rgba(143,220,255,.07) 0 1px, transparent 1px 24px), repeating-linear-gradient(0deg, rgba(143,220,255,.07) 0 1px, transparent 1px 10px), #0f2340;
     box-shadow: inset 0 1px 4px rgba(0,0,0,.5); }
   #load .track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(143,220,255,.18); }
-  #load i { display: block; height: 100%; width: 3%; position: relative; overflow: hidden;
+  #load i { display: block; height: 100%; width: 3%; position: relative; overflow: hidden; opacity: 0;
     background: linear-gradient(90deg, rgba(143,220,255,0) 0%, rgba(143,220,255,.08) 60%, rgba(255,184,77,.18) 100%);
-    animation: creep 9s cubic-bezier(.15,.6,.3,1) forwards; }
-  #load i::before { content: ''; position: absolute; left: 0; top: 1px; width: 2400px; height: 28px;
+    animation: creep 9s cubic-bezier(.15,.6,.3,1) 3s forwards, show .35s 3s forwards; }
+  /* the first three seconds: the pen sweeps the whole strip twice, drawing the trace, before the progress bar takes over */
+  /* (transforms and opacity only, so it keeps moving while the page is busy loading its scripts) */
+  #load .sweep { position: absolute; inset: 0; overflow: hidden; animation: hide .3s 3s forwards; }
+  #load .sweep s { position: absolute; inset: 0; background: #0f2340; animation: sweep 1.5s cubic-bezier(.45,.05,.35,1) 2 forwards; }
+  #load .sweep s::before { content: ''; position: absolute; left: -2px; top: 50%; width: 3px; height: 22px; margin-top: -11px; border-radius: 2px;
+    background: #ffb84d; box-shadow: 0 0 6px 2px rgba(255,184,77,.85), 0 0 16px 4px rgba(255,120,40,.45); animation: pen .18s steps(2) infinite alternate; }
+  #load i::before, #load .sweep::before { content: ''; position: absolute; left: 0; top: 1px; width: 2400px; height: 28px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='28'%3E%3Cpolyline points='0,14.0 3,13.7 6,14.0 9,13.5 12,14.0 15,13.9 18,13.8 21,14.0 24,13.6 27,14.0 30,13.5 33,13.9 36,13.9 39,14.1 42,13.7 45,13.8 48,14.0 51,14.5 54,14.0 57,13.9 60,14.2 63,13.7 66,14.3 69,13.9 72,13.6 75,14.0 78,13.8 81,14.1 84,13.8 87,14.1 90,14.0 93,13.9 96,14.0 99,13.5 102,13.9 105,13.8 108,14.1 111,13.9 114,13.0 117,14.0 120,13.8 123,13.7 126,15.0 129,14.6 132,13.7 135,14.3 138,14.0 141,15.4 144,14.2 147,13.5 150,15.0 153,13.6 156,13.8 159,14.1 162,13.0 165,14.0 168,13.1 171,14.2 174,14.2 177,14.2 180,14.1 183,13.6 186,14.1 189,14.1 192,14.1 195,14.0 198,14.5 201,14.1 204,14.0 207,14.0 210,13.5 213,14.1 216,14.1 219,14.5 222,14.0 225,13.7 228,14.0 231,14.2 234,13.7 237,14.0 240,13.7 243,13.9 246,13.5 249,14.1 252,13.6 255,11.3 258,13.0 261,20.7 264,12.8 267,13.0 270,14.1 273,20.0 276,16.7 279,16.9 282,10.8 285,13.8 288,11.7 291,14.9 294,20.0 297,11.7 300,11.7 303,10.9 306,13.4 309,13.8 312,14.2 315,11.4 318,11.4 321,13.5 324,12.8 327,14.1 330,19.1 333,14.3 336,14.1 339,14.5 342,14.9 345,10.6 348,14.7 351,16.6 354,14.4 357,16.3 360,13.7 363,13.5 366,11.6 369,14.2 372,10.7 375,13.6 378,12.1 381,13.2 384,13.4 387,11.8 390,13.3 393,11.8 396,13.7 399,13.3 402,13.1 405,15.2 408,14.4 411,13.6 414,12.7 417,13.9 420,13.4 423,13.4 426,15.0 429,15.5 432,14.0 435,13.9 438,13.8 441,12.5 444,13.8 447,13.4 450,14.8 453,13.7 456,12.4 459,14.2 462,14.1 465,13.7 468,14.1 471,13.1 474,14.0 477,15.3 480,14.1 483,14.5 486,13.8 489,13.8 492,13.5 495,14.2 498,14.1 501,14.1 504,13.6 507,13.9 510,14.5 513,14.6 516,14.2 519,14.6 522,14.1 525,14.4 528,13.9 531,14.0 534,13.9 537,13.7 540,13.3 543,14.0 546,13.6 549,14.1 552,14.5 555,14.0 558,14.2 561,14.5 564,14.0 567,13.9 570,14.0 573,13.9 576,13.9 579,13.9 582,14.0 585,14.0 588,14.1 591,14.0 594,14.0 597,14.0 600,14.0' fill='none' stroke='%238fdcff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x 0 0 / 600px 28px; animation: trace 2.4s linear infinite; filter: drop-shadow(0 0 2px rgba(143,220,255,.8)); }
   #load i::after { content: ''; position: absolute; right: 0; top: 50%; width: 3px; height: 22px; margin-top: -11px; border-radius: 2px;
     background: #ffb84d; box-shadow: 0 0 6px 2px rgba(255,184,77,.85), 0 0 16px 4px rgba(255,120,40,.45); animation: pen .18s steps(2) infinite alternate; }
@@ -43,10 +49,14 @@
   #load.done { opacity: 0; }
   #load.ready i::after { background: #58c984; box-shadow: 0 0 6px 2px rgba(88,201,132,.85); animation: none; }
   @keyframes creep { from { width: 3%; } to { width: 35%; } }
+  @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(100%); } }
+  @keyframes show { to { opacity: 1; } }
+  @keyframes hide { to { opacity: 0; visibility: hidden; } }
   @keyframes trace { from { transform: translateX(0); } to { transform: translateX(-600px); } }
   @keyframes pen { 0% { transform: translateY(-5px) scaleY(.7); } 50% { transform: translateY(3px) scaleY(1.1); } 100% { transform: translateY(6px) scaleY(.8); } }
-  @media (prefers-reduced-motion: reduce) { #load i::before, #load i::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #load i::before, #load i::after { animation: none; } #load .sweep { display: none; } #load i { opacity: 1; } }
   #card #status { margin: 6px 28px 0; text-align: center; font-size: 13px; color: #5b6676; }
+  #card #status:empty { display: none; }   /* only used to say why a VR session could not start */
   .partners { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 18px; padding: 14px 28px 16px; border-top: 1px solid #e6eaf0; }
   .partners .dev { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #5b6676; }
   .partners .dev img { height: 34px; width: auto; }
@@ -80,6 +90,12 @@
   #pad button.on, #pad button:active { background: #8fdcff; color: #0f2340; }
   #pad .u { grid-column: 2; grid-row: 1; } #pad .l { grid-column: 1; grid-row: 2; } #pad .d { grid-column: 2; grid-row: 2; } #pad .r { grid-column: 3; grid-row: 2; }
   #legend { font-size: 12.5px; line-height: 1.75; background: rgba(12,18,28,.66); padding: 8px 12px; border-radius: 9px; pointer-events: none; }
+  #legend b { display: inline-block; min-width: 42px; color: #8fdcff; font-weight: 800; }
+  #keysBtn { display: none; padding: 7px 12px; font-size: 12.5px; background: rgba(12,18,28,.66); color: #eef1f5; border: 1px solid rgba(255,255,255,.28); }
+  #controls.folded #legend { display: none; } #controls.folded #keysBtn { display: block; }
+  body.touch #keysBtn { display: none !important; }
+  /* a narrower window, where the panel is a side sheet: the legend sits above the pad, clear of the sheet */
+  @media (max-width: 1100px) { #controls { flex-direction: column-reverse; align-items: flex-start; gap: 10px; } }
   #legend kbd { font: inherit; font-weight: 700; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 0 5px; margin-right: 2px; }
   #voiceBtn { position: fixed; left: 14px; top: 12px; display: none; z-index: 5; padding: 7px 12px; font-size: 13px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); }
   #gfxBtn { position: fixed; left: 14px; top: 50px; display: none; z-index: 5; padding: 7px 12px; font-size: 13px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); }
@@ -114,10 +130,10 @@
   #undo { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); display: none; z-index: 5; min-height: 48px; padding: 10px 20px; font-size: 16px;
     background: #fff; color: #0f2340; box-shadow: 0 6px 22px rgba(0,0,0,.4); }
   /* mouse look: a cross in the middle while the mouse is locked to the view, and a one-line hint at the bottom */
-  #cross { position: fixed; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; display: none; z-index: 3; pointer-events: none; }
-  #cross::before, #cross::after { content: ''; position: absolute; background: #fff; box-shadow: 0 0 3px rgba(0,0,0,.9); border-radius: 1px; }
-  #cross::before { left: 10px; top: 0; width: 2px; height: 22px; } #cross::after { top: 10px; left: 0; height: 2px; width: 22px; }
-  #cross.hot::before, #cross.hot::after { background: #8fdcff; }
+  #cross { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; display: none; z-index: 3; pointer-events: none;
+    border-radius: 50%; border: 1.5px solid rgba(255,255,255,.55); box-shadow: 0 0 2px rgba(0,0,0,.6); }
+  #cross::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.8); }
+  #cross.hot { border-color: #8fdcff; width: 26px; height: 26px; margin: -13px 0 0 -13px; } #cross.hot::after { background: #8fdcff; }
   #mouseHint { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); display: none; z-index: 3; pointer-events: none; font-size: 12.5px; color: #eef1f5;
     background: rgba(12,18,28,.62); padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
   #flash { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); background: rgba(160,30,24,.9); color: #fff; font-weight: 800; letter-spacing: .08em; text-align: center; max-width: 70vw;
@@ -132,7 +148,7 @@
       <img src="assets/brand/ensure.jpg" alt="ENSURE">
       <small>VR training scenario</small>
       <h1>Earthquake: the first street</h1>
-      <p>A ten-minute training scenario for the ENSURE programme. Choose how you want to run it.</p>
+      <p>A ten-minute training scenario for the ENSURE programme.</p>
     </div>
     <div class="choices">
       <button class="choice main" id="startBtn" disabled>
@@ -154,13 +170,13 @@
         <span class="sub">In a headset such as Meta Quest: sticks and trigger</span>
       </button>
     </div>
-    <div id="load"><div class="track"><i id="loadFill"></i></div><span id="loadText">Loading the street…</span></div>
-    <div id="status">Sound on. Controls are shown once you start.</div>
+    <div id="load"><div class="track"><b class="sweep"><s></s></b><i id="loadFill"></i></div><span id="loadText">Loading…</span></div>
+    <div id="status"></div>
     <div class="partners">
       <div class="dev">Developed by <img src="assets/brand/readlab.png" alt="ReadLab, Research Innovation and Development Lab"></div>
       <img class="eu" src="assets/brand/eu-cofunded.png" alt="Co-funded by the European Union">
     </div>
-    <div id="build" title="Build version">v3-easy · 2026-12-08 18:28 · 337d028</div>
+    <div id="build" title="Build version">v3-easy · 2026-12-08 22:07 · 8798703</div>
   </div>
 </div>
 <button class="secondary" id="vrTop">Enter VR</button>
@@ -174,11 +190,11 @@
     <button class="r" data-code="ArrowRight" aria-label="Turn right">▶</button>
   </div>
   <div id="legend">
-    <div><kbd>↑</kbd><kbd>↓</kbd> walk &nbsp; <kbd>←</kbd><kbd>→</kbd> turn &nbsp; <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> also work</div>
-    <div><kbd>Click</kbd> lock the mouse to look &nbsp; <kbd>Esc</kbd> free it &nbsp; <kbd>Drag</kbd> also looks</div>
-    <div><kbd>Click</kbd> inspect, talk, place</div>
-    <div><kbd>Click the ground</kbd> walk there</div>
+    <div><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · hold <kbd>Shift</kbd> to run</div>
+    <div><b>Look</b> click the street, then move the mouse · <kbd>Esc</kbd> frees it</div>
+    <div><b>Act</b> click a marker · click the ground to walk there</div>
   </div>
+  <button id="keysBtn" aria-expanded="false">Controls</button>
 </div>
 <div id="safe"></div>
 <div id="cross" aria-hidden="true"></div>
@@ -188,7 +204,7 @@
 <button id="undo">↶  Undo</button>
 <div id="ui"></div>
 <div id="flash">AFTERSHOCK</div>
-<script type="module" src="./js/app.js?v=92e0b67654"></script>
+<script type="module" src="./js/app.js?v=2e81fed5c5"></script>
 <!-- Character models: Microsoft Rocketbox Avatar Library.
 MIT License
 
