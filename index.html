@@ -53,6 +53,17 @@
   .partners .dev { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #5b6676; }
   .partners .dev img { height: 34px; width: auto; }
   .partners .eu { height: 40px; width: auto; }
+  /* the two logos are links: the ENSURE one to the project site, the ReadLab one to ReadLab's */
+  #card a.brand { display: block; width: fit-content; margin: 0 auto; }
+  .partners .dev a { display: flex; }
+  #card a.brand, .partners .dev a { border-radius: 6px; transition: opacity .15s; }
+  #card a.brand:hover, .partners .dev a:hover { opacity: .78; }
+  #card a.brand:focus-visible, .partners .dev a:focus-visible { outline: 2px solid #0f2340; outline-offset: 3px; }
+  /* a slight hint about the controls, for the device in hand (touch screens get the thumb version) */
+  .hint { margin: 12px 28px 0; text-align: center; font-size: 12.5px; color: #5b6676; line-height: 1.5; }
+  .hint kbd { font: inherit; font-weight: 700; color: #0f2340; background: #f1f4f8; border: 1px solid #cfd7e3; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; margin-right: 2px; }
+  .hint .tc { display: none; }
+  @media (hover: none), (pointer: coarse) { .hint .kb { display: none; } .hint .tc { display: inline; } }
   #build { text-align: right; padding: 0 14px 8px; margin-top: -6px; font: 10.5px/1.2 ui-monospace, Consolas, monospace; color: #fff; letter-spacing: .02em; user-select: all; }
   /* the build stamp is white on the white card: highlight it (one click selects it all) to read it */
   #build::selection { background: #14202f; color: #fff; }
@@ -136,7 +147,7 @@
 <div id="overlay">
   <div id="card">
     <div class="hero">
-      <img src="assets/brand/ensure.jpg" alt="ENSURE">
+      <a class="brand" href="https://ensure-project.eu/" target="_blank" rel="noopener" title="ENSURE project website"><img src="assets/brand/ensure.jpg" alt="ENSURE"></a>
       <small>VR training scenario</small>
       <h1>Earthquake: the first street</h1>
       <p>A ten-minute training scenario for the ENSURE programme.</p>
@@ -161,13 +172,14 @@
         <span class="sub">In a headset such as Meta Quest: sticks and trigger</span>
       </button>
     </div>
+    <div class="hint"><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move · mouse to look · click to act</span><span class="tc">Left thumb to walk · drag the right side to look · tap to act</span></div>
     <div id="load"><div class="track"><i id="loadFill"></i></div><span id="loadText">Loading…</span></div><script>window.__loadT0 = performance.now();</script>
     <div id="status"></div>
     <div class="partners">
-      <div class="dev">Developed by <img src="assets/brand/readlab.png" alt="ReadLab, Research Innovation and Development Lab"></div>
+      <div class="dev">Developed by <a href="https://read-lab.eu/" target="_blank" rel="noopener" title="ReadLab website"><img src="assets/brand/readlab.png" alt="ReadLab, Research Innovation and Development Lab"></a></div>
       <img class="eu" src="assets/brand/eu-cofunded.png" alt="Co-funded by the European Union">
     </div>
-    <div id="build" title="Build version">v3-easy · 2026-12-09 12:05 · d284dd7</div>
+    <div id="build" title="Build version">v3-easy · 2026-12-10 13:20 · cd96c73</div>
   </div>
 </div>
 <button class="secondary" id="vrTop">Enter VR</button>
@@ -194,7 +206,7 @@
 <button id="undo">↶  Undo</button>
 <div id="ui"></div>
 <div id="flash">AFTERSHOCK</div>
-<script type="module" src="./js/app.js?v=b72d3aba26"></script>
+<script type="module" src="./js/app.js?v=b8246a876b"></script>
 <!-- Character models: Microsoft Rocketbox Avatar Library.
 MIT License
 
