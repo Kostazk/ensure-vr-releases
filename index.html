@@ -8,68 +8,187 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #14181d; color: #f3f4f6; font-family: "Segoe UI", system-ui, Arial, sans-serif; }
   canvas { display: block; touch-action: none; }
-  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px;
-    background: radial-gradient(ellipse at 50% 40%, #131b29, #05070b 75%); z-index: 10; }
-  #card { max-width: 720px; width: 100%; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; background: #fff; color: #14202f; border-radius: 16px; box-shadow: 0 24px 80px rgba(0,0,0,.5); position: relative; }
-  #card .hero { text-align: center; padding: 22px 28px 4px; }
-  #card .hero img { height: 112px; width: auto; display: block; margin: 0 auto 6px; }
-  #card .hero small { letter-spacing: .16em; text-transform: uppercase; color: #5b6676; font-size: 12px; font-weight: 600; }
-  #card h1 { margin: 4px 0 6px; font-size: 30px; line-height: 1.15; color: #0f2340; }
-  #card .hero p { margin: 0 auto; max-width: 520px; color: #3d4756; font-size: 15.5px; line-height: 1.5; }
-  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 28px 8px; }
-  .choice { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 14px 16px; border-radius: 14px; text-align: center;
-    background: #f1f4f8; color: #0f2340; border: 2px solid #dfe5ee; transition: transform .12s, border-color .12s, background .12s; }
-  .choice:not(:disabled):hover { transform: translateY(-2px); border-color: #0f2340; background: #e9eef5; }
-  .choice.main { background: #0f2340; color: #fff; border-color: #0f2340; }
-  .choice.main:not(:disabled):hover { background: #173257; }
-  .choice svg { width: 84px; height: 60px; }
-  .choice .lbl { font-size: 18px; font-weight: 800; }
-  .choice .sub { font-size: 13px; font-weight: 500; opacity: .72; line-height: 1.35; }
-  /* the loading bar shows from the first paint: a small seismograph. The trace scrolls past under a pen that
-     scribbles at the leading edge; the bar creeps on its own while the scripts download, then follows real progress.
-     It moves by transform only, so it keeps moving while the page is busy building the street and compiling shaders */
-  #load { margin: 6px 28px 0; display: flex; align-items: center; gap: 12px; transition: opacity .5s; }
-  #load .track { flex: 1; height: 30px; border-radius: 8px; overflow: hidden; position: relative;
-    background: repeating-linear-gradient(90deg, rgba(143,220,255,.07) 0 1px, transparent 1px 24px), repeating-linear-gradient(0deg, rgba(143,220,255,.07) 0 1px, transparent 1px 10px), #0f2340;
-    box-shadow: inset 0 1px 4px rgba(0,0,0,.5); }
-  #load .track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(143,220,255,.18); }
+  /* ---------- the start window ----------
+     Three real-time shots of the scenario cross-fade on the left, each easing in, with a caption; the card on the right
+     holds the ReadLab and ENSURE logos, the title, what you do, who made it and for whom, three facts, the loading
+     instrument and the way in, then the EU funding statement. On an upright phone the picture is a banner above the card.
+     Type is the system's own (Segoe UI Variable, SF Pro, Roboto): nothing extra to download before the first paint. */
+  #overlay { position: fixed; inset: 0; z-index: 10; background: #0b1424; overflow: auto; overflow-x: hidden; overscroll-behavior: contain;
+    --ink: #0b1b33; --body: #46526a; --muted: #6a7587; --line: #e4e8ef; --accent: #c8410b; --navy: #0f2340;
+    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  #card { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) clamp(430px, 40vw, 620px); }
+  #card .scene { position: sticky; top: 0; align-self: start; margin: 0; overflow: hidden; height: 100vh; height: 100dvh;   /* stays put while the card scrolls */
+    background: #1a2230 url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDmIbtVYlgBkYq5p8wySmBjoKxlgu5QCsZ3fSrtl9qhm2uoAHXNY8lio6M7DTLo2zhpQcNVfxPeRXloEOVweDVWXUfMdMRgKBzVa/ngnXDg8dKr3mhtInuQFB2jH0rIyTIeaKKqApFhfuVUuT8y/Wiirewup//Z") 38% 50% / cover; }
+  #card .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; opacity: 0; transition: opacity 1.6s ease; }
+  #card .shot.on.in { opacity: 1; animation: drift 9s cubic-bezier(.25,.6,.35,1) backwards; }
+  @keyframes drift { from { transform: scale(1.09); } }
+  #card .scene::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(8,14,26,.35) 0%, rgba(8,14,26,0) 26%, rgba(8,14,26,0) 48%, rgba(8,14,26,.9) 100%), linear-gradient(90deg, rgba(8,14,26,0) 65%, rgba(8,14,26,.4)); }
+  #card figcaption { position: absolute; left: clamp(24px, 4vw, 60px); right: 24px; bottom: clamp(26px, 5vh, 56px); z-index: 2; color: #fff; }
+  #card .tag { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    background: rgba(8,14,26,.55); border: 1px solid rgba(255,255,255,.22); padding: 7px 12px 7px 10px; border-radius: 99px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #card .tag svg { width: 14px; height: 14px; fill: none; stroke: #8fdcff; stroke-width: 1.6; stroke-linejoin: round; }
+  #card .when { display: block; margin-top: 14px; max-width: 34ch; font-size: clamp(21px, 2.1vw, 30px); font-weight: 400; line-height: 1.22; letter-spacing: -.012em; text-shadow: 0 1px 14px rgba(0,0,0,.55); }
+  #card .when { transition: opacity .45s; text-wrap: balance; } #card .when.swap { opacity: 0; }
+  #card .when b { font-weight: 700; }
+
+  #card .panel { position: relative; z-index: 1; display: flex; flex-direction: column; background: #fff; color: var(--ink);
+    padding: clamp(28px, 5.5vh, 60px) clamp(28px, 3.4vw, 56px) 14px; box-shadow: -28px 0 70px rgba(0,0,0,.4); }
+  #card .body { margin: auto 0; padding-bottom: 28px; }
+  #card .brands { display: flex; align-items: center; gap: 18px; }
+  #card .brands a { display: block; border-radius: 6px; transition: opacity .15s; }
+  #card .brands .rl img { display: block; height: 38px; width: auto; }
+  #card .brands .x { width: 1px; height: 34px; background: var(--line); }
+  #card a.brand img { display: block; height: 50px; width: auto; }
+  #card .eyebrow { margin: 30px 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  #card h1 { margin: 0; font-family: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: clamp(36px, 3.4vw, 52px); line-height: 1.03; font-weight: 800; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
+  #card .lede { margin: 18px 0 0; max-width: 44ch; font-size: 17px; line-height: 1.55; color: #26324a; text-wrap: pretty; }
+  #card .about { margin: 12px 0 0; max-width: 48ch; font-size: 14px; line-height: 1.55; color: var(--muted); text-wrap: pretty; } #card .about b { color: var(--ink); font-weight: 600; }
+  #card .facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 20px 0 0; padding: 0; font-size: 13.5px; font-weight: 600; color: #2c3a4f; }
+  #card .facts li { display: inline-flex; align-items: center; gap: 7px; }
+  #card .facts svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* the loading instrument: a small seismograph. The trace scrolls past under a pen that scribbles at the leading edge;
+     the bar creeps on its own while the scripts download, then follows real progress. It moves by transform only, so it
+     keeps moving while the page is busy building the street and compiling shaders. Once ready the pen turns green. */
+  /* the loading bar is the seismograph across the picture: the pen draws the trace from left to right as the scenario
+     loads (the fill is the track's full width, slid left by transform, so it keeps moving while the page is busy) */
+  #load { --th: 100px; --tw: 900px; position: absolute; z-index: 2; left: clamp(24px, 4vw, 60px); right: clamp(24px, 4vw, 60px); bottom: clamp(150px, 24vh, 250px); }
+  #load .track { position: relative; height: var(--th); overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%); mask-image: linear-gradient(90deg, transparent, #000 6%); }
+  #load .track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255,255,255,.22); }
   #load i { display: block; height: 100%; width: 100%; position: relative; overflow: hidden; transform: translateX(-97%); will-change: transform;
-    background: linear-gradient(90deg, rgba(143,220,255,0) 0%, rgba(143,220,255,.08) 60%, rgba(255,184,77,.18) 100%);
     animation: creep 9s cubic-bezier(.15,.6,.3,1) forwards; }
-  #load i::before { content: ''; position: absolute; left: 0; top: 1px; width: 2400px; height: 28px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='28'%3E%3Cpolyline points='0,14.0 3,13.7 6,14.0 9,13.5 12,14.0 15,13.9 18,13.8 21,14.0 24,13.6 27,14.0 30,13.5 33,13.9 36,13.9 39,14.1 42,13.7 45,13.8 48,14.0 51,14.5 54,14.0 57,13.9 60,14.2 63,13.7 66,14.3 69,13.9 72,13.6 75,14.0 78,13.8 81,14.1 84,13.8 87,14.1 90,14.0 93,13.9 96,14.0 99,13.5 102,13.9 105,13.8 108,14.1 111,13.9 114,13.0 117,14.0 120,13.8 123,13.7 126,15.0 129,14.6 132,13.7 135,14.3 138,14.0 141,15.4 144,14.2 147,13.5 150,15.0 153,13.6 156,13.8 159,14.1 162,13.0 165,14.0 168,13.1 171,14.2 174,14.2 177,14.2 180,14.1 183,13.6 186,14.1 189,14.1 192,14.1 195,14.0 198,14.5 201,14.1 204,14.0 207,14.0 210,13.5 213,14.1 216,14.1 219,14.5 222,14.0 225,13.7 228,14.0 231,14.2 234,13.7 237,14.0 240,13.7 243,13.9 246,13.5 249,14.1 252,13.6 255,11.3 258,13.0 261,20.7 264,12.8 267,13.0 270,14.1 273,20.0 276,16.7 279,16.9 282,10.8 285,13.8 288,11.7 291,14.9 294,20.0 297,11.7 300,11.7 303,10.9 306,13.4 309,13.8 312,14.2 315,11.4 318,11.4 321,13.5 324,12.8 327,14.1 330,19.1 333,14.3 336,14.1 339,14.5 342,14.9 345,10.6 348,14.7 351,16.6 354,14.4 357,16.3 360,13.7 363,13.5 366,11.6 369,14.2 372,10.7 375,13.6 378,12.1 381,13.2 384,13.4 387,11.8 390,13.3 393,11.8 396,13.7 399,13.3 402,13.1 405,15.2 408,14.4 411,13.6 414,12.7 417,13.9 420,13.4 423,13.4 426,15.0 429,15.5 432,14.0 435,13.9 438,13.8 441,12.5 444,13.8 447,13.4 450,14.8 453,13.7 456,12.4 459,14.2 462,14.1 465,13.7 468,14.1 471,13.1 474,14.0 477,15.3 480,14.1 483,14.5 486,13.8 489,13.8 492,13.5 495,14.2 498,14.1 501,14.1 504,13.6 507,13.9 510,14.5 513,14.6 516,14.2 519,14.6 522,14.1 525,14.4 528,13.9 531,14.0 534,13.9 537,13.7 540,13.3 543,14.0 546,13.6 549,14.1 552,14.5 555,14.0 558,14.2 561,14.5 564,14.0 567,13.9 570,14.0 573,13.9 576,13.9 579,13.9 582,14.0 585,14.0 588,14.1 591,14.0 594,14.0 597,14.0 600,14.0' fill='none' stroke='%238fdcff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x 0 0 / 600px 28px; animation: trace 2.4s linear infinite; filter: drop-shadow(0 0 2px rgba(143,220,255,.8)); }
-  #load i::after { content: ''; position: absolute; right: 0; top: 50%; width: 3px; height: 22px; margin-top: -11px; border-radius: 2px;
-    background: #ffb84d; box-shadow: 0 0 6px 2px rgba(255,184,77,.85), 0 0 16px 4px rgba(255,120,40,.45); animation: pen .18s steps(2) infinite alternate; }
-  /* a fixed width: a longer label must not narrow the track and make the bar look as if it went back */
-  #load span { font-size: 12.5px; color: #5b6676; flex: none; width: 168px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #load.done { opacity: 0; }
-  #load.ready i::after { background: #58c984; box-shadow: 0 0 6px 2px rgba(88,201,132,.85); animation: none; }
+  #load i::before { content: ''; position: absolute; left: 0; top: 0; width: calc(100% + var(--tw)); height: var(--th);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 100' width='900' height='100'%3E%3Cpolyline points='0,50.0 3,49.0 6,49.7 9,50.0 12,49.9 15,49.3 18,50.7 21,49.5 24,51.1 27,49.8 30,48.7 33,49.4 36,49.3 39,50.6 42,50.1 45,49.7 48,49.0 51,49.5 54,49.8 57,50.2 60,49.6 63,50.5 66,50.1 69,50.8 72,49.5 75,48.9 78,50.5 81,50.0 84,50.3 87,50.2 90,49.5 93,50.2 96,49.9 99,51.2 102,50.4 105,50.3 108,51.2 111,49.4 114,50.3 117,49.9 120,49.3 123,50.4 126,49.6 129,50.8 132,49.9 135,50.9 138,50.9 141,49.8 144,50.8 147,49.0 150,49.5 153,50.0 156,49.5 159,49.9 162,50.1 165,50.5 168,50.3 171,48.9 174,50.8 177,50.8 180,49.8 183,50.2 186,49.3 189,49.4 192,49.1 195,49.4 198,49.8 201,50.6 204,49.2 207,49.7 210,49.2 213,51.3 216,50.0 219,49.3 222,49.5 225,49.1 228,50.7 231,49.2 234,48.9 237,51.1 240,50.5 243,49.7 246,50.5 249,50.6 252,49.4 255,51.2 258,50.8 261,50.6 264,50.0 267,49.0 270,49.6 273,52.4 276,48.8 279,65.6 282,44.5 285,37.0 288,33.7 291,75.2 294,48.7 297,69.0 300,59.8 303,67.0 306,48.7 309,66.2 312,66.4 315,44.4 318,73.0 321,33.3 324,33.1 327,64.7 330,64.9 333,57.1 336,52.1 339,29.7 342,56.2 345,67.4 348,64.4 351,39.0 354,42.5 357,53.1 360,47.2 363,63.7 366,48.6 369,62.9 372,62.9 375,51.0 378,35.9 381,41.0 384,58.1 387,49.3 390,51.5 393,50.5 396,57.1 399,51.4 402,44.8 405,50.2 408,55.8 411,48.7 414,50.1 417,54.0 420,50.7 423,58.6 426,57.2 429,45.4 432,58.0 435,43.5 438,49.0 441,45.8 444,52.7 447,56.4 450,53.2 453,44.6 456,57.1 459,56.3 462,49.8 465,54.7 468,49.1 471,47.9 474,47.8 477,44.0 480,49.3 483,48.1 486,50.1 489,55.2 492,55.3 495,47.6 498,52.7 501,46.3 504,54.0 507,47.6 510,53.8 513,51.9 516,46.2 519,49.3 522,53.6 525,52.6 528,52.8 531,52.7 534,48.7 537,53.3 540,47.3 543,48.1 546,47.7 549,48.0 552,48.7 555,48.5 558,47.8 561,46.9 564,47.0 567,50.3 570,49.9 573,47.4 576,49.6 579,52.0 582,50.0 585,52.8 588,51.8 591,50.8 594,49.2 597,48.3 600,51.1 603,48.4 606,51.5 609,50.9 612,48.8 615,49.8 618,49.8 621,52.0 624,50.2 627,51.9 630,49.4 633,49.6 636,50.0 639,50.0 642,49.2 645,49.6 648,48.3 651,49.0 654,50.1 657,50.7 660,51.5 663,49.4 666,48.5 669,50.6 672,51.0 675,50.5 678,51.2 681,50.1 684,51.2 687,51.2 690,51.4 693,50.7 696,48.6 699,49.6 702,50.9 705,51.0 708,52.1 711,42.7 714,54.4 717,50.7 720,41.9 723,45.6 726,46.3 729,45.4 732,57.0 735,48.4 738,52.4 741,51.5 744,45.1 747,47.4 750,47.9 753,45.2 756,48.0 759,51.7 762,48.2 765,49.7 768,47.1 771,47.7 774,53.2 777,49.8 780,53.1 783,48.6 786,52.4 789,50.4 792,50.1 795,47.9 798,50.0 801,51.1 804,51.7 807,47.9 810,50.0 813,49.2 816,49.4 819,51.3 822,50.8 825,48.4 828,50.9 831,49.2 834,49.6 837,50.4 840,49.8 843,48.7 846,50.9 849,51.2 852,49.4 855,49.1 858,51.3 861,51.1 864,51.3 867,50.2 870,48.6 873,49.9 876,50.4 879,48.9 882,48.8 885,49.6 888,50.6 891,49.2 894,49.4 897,49.7 900,50.0' fill='none' stroke='%23e8f7ff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x 0 0 / var(--tw) var(--th); animation: trace 3.6s linear infinite;
+    filter: drop-shadow(0 0 3px rgba(143,220,255,.9)) drop-shadow(0 0 10px rgba(143,220,255,.35)); }
+  #load i::after { content: ''; position: absolute; right: 0; top: 50%; width: 4px; height: calc(var(--th) * .44); margin-top: calc(var(--th) * -.22); border-radius: 2px;
+    background: #ffb84d; box-shadow: 0 0 8px 2px rgba(255,184,77,.9), 0 0 24px 6px rgba(255,120,40,.5); animation: pen .18s steps(2) infinite alternate; }
+  #load span { display: block; margin-bottom: 6px; font: 600 12px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .08em; text-transform: uppercase;
+    color: rgba(255,255,255,.78); text-shadow: 0 1px 6px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
+  #load.ready span { color: #7ee2a2; }
+  #load.ready i::after { background: #58c984; box-shadow: 0 0 8px 2px rgba(88,201,132,.9), 0 0 20px 4px rgba(88,201,132,.4); animation: none; }
+  #load.ready i::before { animation: none; }   /* ready: the trace rests */
   @keyframes creep { from { transform: translateX(-97%); } to { transform: translateX(-65%); } }
-  @keyframes trace { from { transform: translateX(0); } to { transform: translateX(-600px); } }
-  @keyframes pen { 0% { transform: translateY(-5px) scaleY(.7); } 50% { transform: translateY(3px) scaleY(1.1); } 100% { transform: translateY(6px) scaleY(.8); } }
+  @keyframes trace { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--tw))); } }
+  @keyframes pen { 0% { transform: translateY(-14px) scaleY(.6); } 50% { transform: translateY(6px) scaleY(1.1); } 100% { transform: translateY(16px) scaleY(.7); } }
   @media (prefers-reduced-motion: reduce) { #load i::before, #load i::after { animation: none; } }
-  #card #status { margin: 6px 28px 0; text-align: center; font-size: 13px; color: #5b6676; }
-  #card #status:empty { display: none; }   /* only used to say why a VR session could not start */
-  .partners { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 18px; padding: 14px 28px 16px; border-top: 1px solid #e6eaf0; }
-  .partners .dev { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #5b6676; }
-  .partners .dev img { height: 34px; width: auto; }
-  .partners .eu { height: 40px; width: auto; }
-  /* the two logos are links: the ENSURE one to the project site, the ReadLab one to ReadLab's */
-  #card a.brand { display: block; width: fit-content; margin: 0 auto; }
-  .partners .dev a { display: flex; }
-  #card a.brand, .partners .dev a { border-radius: 6px; transition: opacity .15s; }
-  #card a.brand:hover, .partners .dev a:hover { opacity: .78; }
-  #card a.brand:focus-visible, .partners .dev a:focus-visible { outline: 2px solid #0f2340; outline-offset: 3px; }
+
+  /* the two ways in: full-width rows, the browser one first and dark */
+  #card .choices { display: grid; gap: 10px; margin-top: 14px; }
+  #card .choice { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; padding: 13px 20px 13px 13px; border-radius: 14px;
+    background: #fff; color: var(--ink); border: 1.5px solid #d5dce6; transition: transform .12s, border-color .12s, background .12s, box-shadow .12s; }
+  #card .choice .ic { flex: none; width: 50px; height: 50px; border-radius: 11px; display: grid; place-items: center; background: #eef2f7; }
+  #card .choice svg { width: 36px; height: 26px; }
+  #card .choice .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  #card .choice .lbl { font-size: 17px; font-weight: 700; letter-spacing: -.005em; }
+  #card .choice .sub { font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--muted); }
+  #card .choice .go { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+  #card .choice:not(:disabled):hover { border-color: var(--navy); transform: translateY(-1px); box-shadow: 0 8px 22px rgba(15,35,64,.14); }
+  #card .choice:not(:disabled):hover .go { transform: translateX(3px); }
+  #card .choice:focus-visible { outline: 3px solid #8fdcff; outline-offset: 2px; }
+  #card .choice.main { background: var(--navy); color: #fff; border-color: var(--navy); }
+  #card .choice.main .ic { background: rgba(255,255,255,.12); }
+  #card .choice.main .sub { color: rgba(255,255,255,.74); }
+  #card .choice.main:not(:disabled):hover { background: #173257; }
+  /* while the street loads: the browser row is a quiet grey, the VR row fades back */
+  #card .choice:disabled { opacity: 1; }
+  #card .choice.main:disabled { background: #8b96a7; border-color: #8b96a7; }
+  #card .choice.main:disabled .go { opacity: 0; }
+  #card #vrBtn:disabled { color: #9aa3b1; border-color: #e4e8ef; } #card #vrBtn:disabled .ic { background: #f4f6f9; } #card #vrBtn:disabled .sub { color: #a9b1bd; }
+  #card #vrBtn { display: none; } body.vr-ok #card #vrBtn { display: flex; }
+  #card .vrNote { display: flex; align-items: center; gap: 9px; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  #card .vrNote svg { width: 20px; height: 14px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; }
+  body.vr-ok #card .vrNote { display: none; }
+
   /* a slight hint about the controls, for the device in hand (touch screens get the thumb version) */
-  .hint { margin: 12px 28px 0; text-align: center; font-size: 12.5px; color: #5b6676; line-height: 1.5; }
-  .hint kbd { font: inherit; font-weight: 700; color: #0f2340; background: #f1f4f8; border: 1px solid #cfd7e3; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; margin-right: 2px; }
+  .hint { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .hint kbd { font: inherit; font-weight: 700; color: var(--navy); background: #f1f4f8; border: 1px solid #cfd7e3; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; margin-right: 2px; }
   .hint .tc { display: none; }
   @media (hover: none), (pointer: coarse) { .hint .kb { display: none; } .hint .tc { display: inline; } }
-  #build { text-align: right; padding: 0 14px 8px; margin-top: -6px; font: 10.5px/1.2 ui-monospace, Consolas, monospace; color: #fff; letter-spacing: .02em; user-select: all; }
+  #card #status { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  #card #status:empty { display: none; }   /* only used to say why a VR session could not start */
+  #card .partners { display: flex; align-items: center; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  #card .partners .eu { height: 50px; width: auto; flex: none; }   /* as tall as the ENSURE logo: the EU emblem may not be smaller than the others */
+  #card .disclaimer { margin: 0; font-size: 10.5px; line-height: 1.45; color: #8a93a2; }
+  #card .brands a:hover { opacity: .78; }
+  #card .brands a:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
   /* the build stamp is white on the white card: highlight it (one click selects it all) to read it */
+  #build { text-align: right; margin-top: 6px; font: 10.5px/1.2 ui-monospace, Consolas, monospace; color: #fff; letter-spacing: .02em; user-select: all; }
   #build::selection { background: #14202f; color: #fff; }
-  @media (max-height: 700px) { #card .hero { padding-top: 14px; } #card .hero img { height: 72px; } #card h1 { font-size: 25px; } .choices { padding-top: 14px; } .choice { padding: 12px 12px 12px; } .choice svg { height: 46px; } .partners { margin-top: 10px; padding-top: 10px; padding-bottom: 10px; } }
-  @media (max-width: 560px) { .choices { grid-template-columns: 1fr; } #card .hero img { height: 84px; } #card h1 { font-size: 25px; } .partners { justify-content: center; } }
+  #loadHelp { margin: 10px 0 0; font-size: 13px; color: var(--muted); } #loadHelp a { color: #0f5c8a; }
+
+  /* a laptop with little height: everything a step smaller */
+  @media (orientation: landscape) and (max-height: 760px) {
+    #card a.brand img { height: 44px; } #card .brands .rl img { height: 32px; } #card .eyebrow { margin-top: 20px; } #card h1 { font-size: clamp(32px, 3vw, 42px); }
+    #card .lede { font-size: 15.5px; margin-top: 12px; } #card .facts { margin-top: 14px; } }
+  /* a phone on its side: the picture keeps a narrow strip on the left, the card scrolls */
+  @media (orientation: landscape) and (max-height: 560px) {
+    #card { grid-template-columns: minmax(0, 1fr) min(460px, 60vw); }
+    #card .panel { padding: 16px 22px 10px; }
+    #card a.brand img { height: 32px; } #card .brands .rl img { height: 24px; } #card .eyebrow { margin: 10px 0 6px; font-size: 11px; } #card .about { display: none; } #card h1 { font-size: 26px; }
+    #card .lede { font-size: 13.5px; line-height: 1.5; margin-top: 8px; } #card .facts { margin-top: 10px; font-size: 12.5px; }
+    #card .when { font-size: 17px; }
+    #load { --th: 52px; --tw: 470px; bottom: 138px; left: 22px; right: 22px; } #load span { font-size: 11px; margin-bottom: 2px; }
+    #card .tag { font-size: 10px; letter-spacing: .06em; }
+    #card .choices { gap: 8px; margin-top: 10px; }
+    #card .choice { padding: 8px 14px 8px 8px; gap: 12px; } #card .choice .ic { width: 38px; height: 38px; } #card .choice svg { width: 28px; height: 20px; }
+    #card .choice .lbl { font-size: 15px; } #card .choice .sub { font-size: 12px; } #card .body { padding-bottom: 14px; } }
+  /* an upright phone or a narrow window: the picture is a banner, the card comes up over its lower edge */
+  @media (max-width: 899px) and (orientation: portrait) {
+    #card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    #card .scene { position: relative; height: clamp(200px, 34vh, 320px); }
+    #card .panel { margin-top: -20px; border-radius: 20px 20px 0 0; box-shadow: 0 -16px 40px rgba(0,0,0,.35); padding: 26px 22px 12px; }
+    #card figcaption { bottom: 38px; left: 22px; } #card .when { font-size: 19px; }
+    #load { --th: 52px; --tw: 470px; bottom: 136px; left: 22px; right: 22px; } #load span { font-size: 11px; margin-bottom: 2px; }
+    #card a.brand img { height: 42px; } #card .brands .rl img { height: 30px; } #card .eyebrow { margin-top: 20px; } #card h1 { font-size: clamp(31px, 8.6vw, 42px); }
+    #card .lede { font-size: 15.5px; }
+    /* the way in stays on the first screen: who made it moves below the button */
+    #card .body { display: flex; flex-direction: column; } #card .body > * { order: 0; }
+    #card .choices, #card .vrNote, #card .hint, #card #status { order: 1; } #card .about { order: 2; margin-top: 18px; }
+    #card .tag { font-size: 10.5px; letter-spacing: .08em; } }
+
+  /* the title card after Start: "Developed by ReadLab" on black, fading in from a soft blur and out again */
+  #studio { position: fixed; inset: 0; z-index: 11; display: none; align-items: center; justify-content: center; background: #000; cursor: default; }
+  #studio.on { display: flex; }
+  #studio .in { display: flex; flex-direction: column; align-items: center; gap: 18px; opacity: 0; }
+  #studio.on .in { animation: studio 3.2s cubic-bezier(.4,0,.3,1) forwards; }
+  #studio small { font-size: 12px; font-weight: 600; letter-spacing: .42em; text-transform: uppercase; color: #8a94a3; padding-left: .42em; }
+  #studio img { width: min(380px, 62vw); height: auto; }
+  @keyframes studio { 0% { opacity: 0; transform: scale(.975); filter: blur(10px); } 35% { opacity: 1; transform: scale(1); filter: blur(0); }
+    58% { opacity: 1; transform: scale(1.008); filter: blur(0); } 100% { opacity: 0; transform: scale(1.02); filter: blur(4px); } }
+  @media (prefers-reduced-motion: reduce) { #studio.on .in { animation: none; opacity: 1; } }
+  /* the opening: while the scripts download the start window draws itself (CSS only, so it runs from the first paint):
+     the picture fades up and the seismograph is drawn across it, the card's lines arrive one after another, the two
+     pictures in the buttons are drawn stroke by stroke and the loading instrument opens. All in place after about three
+     and a half seconds. Each part only animates in (fill backwards), so hovers and the loading bar work as before. */
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes fadein { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.3); } }
+  @keyframes wipe { from { transform: scaleX(0); } }
+  @keyframes slidein { from { opacity: 0; transform: translateX(28px); } }
+  #card .scene { animation: fadein 1s backwards; }
+  #card figcaption .tag { animation: rise .6s .7s backwards; }
+  #card figcaption .when { animation: rise .7s .9s backwards; }
+  #card .panel { animation: slidein .7s cubic-bezier(.2,.7,.3,1) backwards; }
+  #card .brands { animation: fadein .8s .3s backwards; }
+  #card .about { animation: rise .55s 1.05s backwards; } #card .vrNote { animation: fadein .5s 2.1s backwards; }
+  #card .eyebrow { animation: rise .5s .55s backwards; }
+  #card h1 { animation: rise .6s .7s backwards; }
+  #card .lede { animation: rise .55s .9s backwards; }
+  #card .facts li { animation: rise .45s 1.1s backwards; } #card .facts li:nth-child(2) { animation-delay: 1.2s; } #card .facts li:nth-child(3) { animation-delay: 1.3s; }
+  #load .track { transform-origin: left center; animation: wipe .9s cubic-bezier(.3,.7,.3,1) .5s backwards; }
+  #load span { animation: fadein .4s 1s backwards; }
+  #startBtn { animation: rise .5s 1.6s backwards; } #vrBtn { animation: rise .5s 1.75s backwards; }
+  #card .choice .ic svg { animation: pop .45s cubic-bezier(.3,1.5,.5,1) 1.85s backwards; } #vrBtn .ic svg { animation-delay: 2s; }
+  .hint { animation: fadein .5s 2.3s backwards; }
+  #card .partners { animation: fadein .6s 2.6s backwards; }
+  #build { animation: fadein .6s 2.8s backwards; }
+  @media (prefers-reduced-motion: reduce) {
+    #card .scene, #card .shot.on.in, #card figcaption .tag, #card figcaption .when, #card .panel, #card .brands, #card .about, #card .vrNote, #card .eyebrow, #card h1, #card .lede,
+    #card .facts li, #load .track, #load span, #startBtn, #vrBtn, #card .choice .ic svg, .hint, #card .partners, #build { animation: none; } }
   .btns { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   button { font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 13px 22px; cursor: pointer; }
   button.primary { background: #0f2340; color: #fff; }
@@ -100,22 +219,29 @@
   /* a narrower window, where the panel is a side sheet: the legend sits above the pad, clear of the sheet */
   @media (max-width: 1100px) { #controls { flex-direction: column-reverse; align-items: flex-start; gap: 10px; } }
   #legend kbd { font: inherit; font-weight: 700; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 0 5px; margin-right: 2px; }
-  #voiceBtn { position: fixed; left: 14px; top: 12px; display: none; z-index: 5; padding: 7px 12px; font-size: 13px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); }
-  #gfxBtn { position: fixed; left: 14px; top: 50px; display: none; z-index: 5; padding: 7px 12px; font-size: 13px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); }
-  #reportBtn { position: fixed; left: 14px; top: 88px; display: none; z-index: 5; padding: 7px 12px; font-size: 13px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); }
-  #vrTop { position: fixed; right: 14px; top: 12px; display: none; z-index: 5; }
+  /* the corners: Menu at the top left (Esc opens it too); Report a problem as a small speech-bubble icon at the top
+     right, which slides its name out on hover; Enter VR, where there is a headset, under it */
+  .hudBtn { position: fixed; display: none; z-index: 5; align-items: center; padding: 7px 12px; font-size: 13px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+  .hudBtn:hover, .hudBtn:focus-visible { background: rgba(23,50,87,.95); }
+  .hudBtn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #menuBtn { left: 14px; top: 12px; gap: 8px; }
+  #reportBtn { right: 14px; top: 12px; padding: 8px 9px; border-radius: 18px; }
+  #reportBtn .lbl { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .25s, margin .25s; }
+  #reportBtn:hover .lbl, #reportBtn:focus-visible .lbl { max-width: 150px; margin-left: 7px; }
+  #vrTop { position: fixed; right: 14px; top: 56px; display: none; z-index: 5; }
   /* touch screens: no keyboard legend, no double-tap zoom on any control, room for the notch and the home bar */
   @media (hover: none), (pointer: coarse) { #legend { display: none; } }
   button, #ui, #controls { touch-action: manipulation; }
   #controls { left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); }
-  #voiceBtn { left: calc(14px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); }
-  #gfxBtn { left: calc(14px + env(safe-area-inset-left)); top: calc(50px + env(safe-area-inset-top)); }
-  #reportBtn { left: calc(14px + env(safe-area-inset-left)); top: calc(88px + env(safe-area-inset-top)); }
-  #vrTop { right: calc(14px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); }
+  #menuBtn { left: calc(14px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); }
+  #reportBtn { right: calc(14px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); }
+  #vrTop { right: calc(14px + env(safe-area-inset-right)); top: calc(56px + env(safe-area-inset-top)); }
   @media (max-width: 720px) {
     #controls { bottom: auto; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); } #legend { display: none; }
-    /* the arrow pad takes the top-left corner on a phone: the two toggles move to the top-right */
-    #voiceBtn, #gfxBtn, #reportBtn { left: auto; right: calc(10px + env(safe-area-inset-right)); } #vrTop { top: calc(126px + env(safe-area-inset-top)); }
+    /* the arrow pad takes the top-left corner on a phone: Menu moves to the top right, above the Report icon */
+    #menuBtn { left: auto; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); }
+    #reportBtn { right: calc(10px + env(safe-area-inset-right)); top: calc(54px + env(safe-area-inset-top)); }
+    #vrTop { top: calc(98px + env(safe-area-inset-top)); }
   }
   /* touch screens (step 3): a floating thumb joystick on the left of the street, look by dragging on the right,
      two turn buttons as the one-tap way to turn; all placed by script so they stay clear of the panel */
@@ -165,10 +291,9 @@
   #uiTag svg.rmb { margin: -4px 2px -3px; }   /* the mouse sits in the line of text in place of the word right-click */
   #mouseHint svg { margin: 0 2px; }
   /* a line said in passing, as a caption */
-  #speech { position: fixed; left: 50%; bottom: calc(26% + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; pointer-events: none; max-width: min(640px, 80vw);
+  #speech { position: fixed; left: 50%; bottom: calc(26% + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; box-sizing: border-box; pointer-events: none; max-width: min(640px, 80vw);
     background: rgba(12,18,28,.78); color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 16px; line-height: 1.4; text-align: center; opacity: 0; transition: opacity .35s; }
   #speech.on { opacity: 1; } #speech b { color: #c9a8ff; margin-right: 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
-  #loadHelp { margin: 6px 28px 0; text-align: center; font-size: 13px; color: #5b6676; } #loadHelp a { color: #0f5c8a; }
   #flash { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); background: rgba(160,30,24,.9); color: #fff; font-weight: 800; letter-spacing: .08em; text-align: center; max-width: 70vw;
     padding: 10px 22px; border-radius: 8px; display: none; pointer-events: none; font-size: 20px; }
 </style>
@@ -177,46 +302,79 @@
 <body>
 <div id="overlay">
   <div id="card">
-    <div class="hero">
-      <a class="brand" href="https://ensure-project.eu/" target="_blank" rel="noopener" title="ENSURE project website"><img src="assets/brand/ensure.jpg" alt="ENSURE"></a>
-      <small>VR training scenario</small>
-      <h1>Earthquake: the first street</h1>
-      <p>A ten-minute training scenario for the ENSURE programme.</p>
-    </div>
-    <div class="choices">
-      <button class="choice main" id="startBtn" disabled>
-        <svg viewBox="0 0 84 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
-          <rect x="4" y="4" width="76" height="52" rx="6"/><path d="M4 16h76"/>
-          <circle cx="12" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="26" cy="10" r="1.8" fill="currentColor" stroke="none"/>
-          <path d="M36 27l14 9-14 9z" fill="currentColor" stroke="none"/>
-        </svg>
-        <span class="lbl">Start in browser</span>
-        <span class="sub">On this screen: mouse and keyboard, or touch</span>
-      </button>
-      <button class="choice" id="vrBtn" disabled>
-        <svg viewBox="0 0 84 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M10 18c0-3 2-5 5-5h54c3 0 5 2 5 5v20c0 3-2 5-5 5H55l-6-8c-2-3-5-3-7-3s-5 0-7 3l-6 8H15c-3 0-5-2-5-5z"/>
-          <path d="M10 25H4v8h6M74 25h6v8h-6"/>
-          <ellipse cx="27" cy="28" rx="8" ry="6"/><ellipse cx="57" cy="28" rx="8" ry="6"/>
-        </svg>
-        <span class="lbl">Enter VR</span>
-        <span class="sub">In a headset such as Meta Quest: sticks and trigger</span>
-      </button>
-    </div>
-    <div class="hint"><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move · mouse to look · click to act</span><span class="tc">Left thumb to walk · drag the right side to look · tap to act</span></div>
-    <div id="load"><div class="track"><i id="loadFill"></i></div><span id="loadText">Loading…</span></div><script>window.__loadT0 = performance.now();</script>
-    <div id="status"></div>
-    <div class="partners">
-      <div class="dev">Developed by <a href="https://read-lab.eu/" target="_blank" rel="noopener" title="ReadLab website"><img src="assets/brand/readlab.png" alt="ReadLab, Research Innovation and Development Lab"></a></div>
-      <img class="eu" src="assets/brand/eu-cofunded.png" alt="Co-funded by the European Union">
-    </div>
-    <div id="build" title="Build version">v3-easy · 2026-12-14 00:21 · 5fbd049</div>
+    <figure class="scene">
+      <img class="shot on" src="assets/brand/start-street.jpg" alt="" decoding="async" onload="this.classList.add('in')" data-cap="&lt;b&gt;Forty minutes after&lt;/b&gt; a magnitude 7.2 earthquake">
+      <img class="shot" style="object-position: 62% 40%" src="assets/brand/start-aftershock.jpg" alt="" decoding="async" fetchpriority="low" onload="this.classList.add('in')" data-cap="&lt;b&gt;Read the damage&lt;/b&gt; before the aftershock">
+      <img class="shot" style="object-position: 50% 50%" src="assets/brand/start-dusk.jpg" alt="" decoding="async" fetchpriority="low" onload="this.classList.add('in')" data-cap="&lt;b&gt;Six hours later,&lt;/b&gt; the street at dusk">
+      <div id="load" role="status"><span id="loadText">Loading…</span><div class="track"><i id="loadFill"></i></div></div><script>window.__loadT0 = performance.now();</script>
+      <figcaption><span class="tag"><svg viewBox="0 0 16 16"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg>Real-time 3D, running in your browser</span><span class="when" id="shotCap"><b>Forty minutes after</b> a magnitude 7.2 earthquake</span></figcaption>
+    </figure>
+    <script>
+      // the pictures cross-fade every seven seconds, each easing in; it stops once the scenario starts
+      (function () {
+        var shots = document.querySelectorAll('#card .shot'), cap = document.getElementById('shotCap'), k = 0;
+        var t = setInterval(function () {
+          if (document.getElementById('overlay').style.display === 'none') { clearInterval(t); return; }
+          var n = (k + 1) % shots.length;
+          if (!shots[n].classList.contains('in')) return;          // not downloaded yet: stay on this one
+          shots[k].classList.remove('on'); shots[n].classList.add('on'); k = n;
+          cap.classList.add('swap');
+          setTimeout(function () { cap.innerHTML = shots[n].getAttribute('data-cap'); cap.classList.remove('swap'); }, 450);
+        }, 7000);
+      })();
+    </script>
+    <main class="panel">
+      <div class="body">
+        <div class="brands">
+          <a class="rl" href="https://read-lab.eu/" target="_blank" rel="noopener" title="ReadLab website"><img src="assets/brand/readlab.png" alt="ReadLab, Research Innovation and Development Lab"></a>
+          <span class="x" aria-hidden="true"></span>
+          <a class="brand" href="https://ensure-project.eu/" target="_blank" rel="noopener" title="ENSURE project website"><img src="assets/brand/ensure.jpg" alt="ENSURE"></a>
+        </div>
+        <p class="eyebrow">Interactive training simulation</p>
+        <h1>Earthquake: the first street</h1>
+        <p class="lede">Forty minutes after a major earthquake, you are the first responder on a damaged street. Inspect three buildings, decide which are safe to enter, and act before the aftershock.</p>
+        <p class="about">Made for <b>ENSURE</b>, an Erasmus+ project that prepares firefighters and first responders for natural disasters.</p>
+        <ul class="facts">
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.4 1.6"/></svg>10 minutes</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8"/></svg>Narrated: sound on</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="9.5" height="7" rx="1"/><path d="M4 13h4.5M6.25 10v3"/><rect x="11.5" y="6" width="3.5" height="7.5" rx=".8"/></svg>PC, mobile, VR</li>
+        </ul>
+        <div class="choices">
+          <button class="choice main" id="startBtn" disabled>
+            <span class="ic"><svg viewBox="0 0 84 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+          <rect class="ln" pathLength="1" x="4" y="4" width="76" height="52" rx="6"/><path class="ln" pathLength="1" d="M4 16h76"/>
+          <circle class="dot" cx="12" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle class="dot" cx="19" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle class="dot" cx="26" cy="10" r="1.8" fill="currentColor" stroke="none"/>
+          <path class="dot" d="M36 27l14 9-14 9z" fill="currentColor" stroke="none"/>
+        </svg></span>
+            <span class="txt"><span class="lbl">Start in browser</span><span class="sub">Mouse and keyboard, or touch</span></span>
+            <svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5"/></svg>
+          </button>
+          <button class="choice" id="vrBtn" disabled>
+            <span class="ic"><svg viewBox="0 0 84 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path class="ln" pathLength="1" d="M10 18c0-3 2-5 5-5h54c3 0 5 2 5 5v20c0 3-2 5-5 5H55l-6-8c-2-3-5-3-7-3s-5 0-7 3l-6 8H15c-3 0-5-2-5-5z"/>
+          <path class="ln" pathLength="1" d="M10 25H4v8h6M74 25h6v8h-6"/>
+          <ellipse class="ln" pathLength="1" cx="27" cy="28" rx="8" ry="6"/><ellipse class="ln" pathLength="1" cx="57" cy="28" rx="8" ry="6"/>
+        </svg></span>
+            <span class="txt"><span class="lbl">Enter VR</span><span class="sub">A headset such as Meta Quest</span></span>
+            <svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5"/></svg>
+          </button>
+        </div>
+        <p class="vrNote"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 4c0-1 .8-2 2-2h14c1.2 0 2 1 2 2v7c0 1-.8 2-2 2h-4.5L13 10.5c-.6-.8-1.4-.8-2 0L9.5 13H5c-1.2 0-2-1-2-2z"/></svg>Have a VR headset? Open this page in its browser, such as Meta Quest's.</p>
+        <div class="hint"><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move · mouse to look · click to act</span><span class="tc">Left thumb to walk · drag the right side to look · tap to act</span></div>
+        <div id="status"></div>
+      </div>
+      <footer class="partners">
+        <img class="eu" src="assets/brand/eu-cofunded.png" alt="Co-funded by the European Union">
+        <p class="disclaimer">Co-funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Education and Culture Executive Agency (EACEA). Neither the European Union nor EACEA can be held responsible for them.</p>
+      </footer>
+      <div id="build" title="Build version">v3-easy · 2026-12-16 19:01 · 919f668</div>
+    </main>
   </div>
 </div>
+<div id="studio" aria-hidden="true"><div class="in"><small>Developed by</small><img src="assets/brand/readlab-light.png" alt=""></div></div>
 <button class="secondary" id="vrTop">Enter VR</button>
-<button id="voiceBtn">Voice: on</button>
-<button id="reportBtn" title="Tell the team what went wrong">Report a problem</button>
-<button id="gfxBtn" title="Graphics quality: auto picks a level from a quick speed test on this device">Graphics: auto</button>
+<button class="hudBtn" id="menuBtn" title="Menu (Esc)"><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16"/></svg>Menu</button>
+<button class="hudBtn" id="reportBtn" aria-label="Report a problem" title="Report a problem"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6.5L7 19.5V16H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 6.2v4.6M11 13.3v.1"/></svg><span class="lbl">Report a problem</span></button>
 <div id="controls">
   <div id="pad">
     <button class="u" data-code="ArrowUp" aria-label="Walk forward">▲</button>
@@ -241,7 +399,7 @@
 <button id="undo">↶  Undo</button>
 <div id="ui"></div>
 <div id="flash">AFTERSHOCK</div>
-<script type="module" src="./js/app.js?v=b35381613b"></script>
+<script type="module" src="./js/app.js?v=d5d908845c"></script>
 <!-- Character models: Microsoft Rocketbox Avatar Library.
 MIT License
 
