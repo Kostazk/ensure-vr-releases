@@ -9,7 +9,7 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #14181d; color: #f3f4f6; font-family: "Segoe UI", system-ui, Arial, sans-serif; }
   canvas { display: block; touch-action: none; }
   /* ---------- the start window ----------
-     Three real-time shots of the scenario cross-fade on the left, each easing in, with a caption; the card on the right
+     Five real-time shots of the scenario cross-fade on the left, each easing in, with a caption; the card on the right
      holds the ReadLab and ENSURE logos, the title, what you do, who made it and for whom, three facts, the loading
      instrument and the way in, then the EU funding statement. On an upright phone the picture is a banner above the card.
      Type is the system's own (Segoe UI Variable, SF Pro, Roboto): nothing extra to download before the first paint. */
@@ -18,8 +18,25 @@
     font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Helvetica Neue", Arial, sans-serif; }
   #card { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) clamp(430px, 40vw, 620px); }
   #card .scene { position: sticky; top: 0; align-self: start; margin: 0; overflow: hidden; height: 100vh; height: 100dvh;   /* stays put while the card scrolls */
-    background: #1a2230 url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDmIbtVYlgBkYq5p8wySmBjoKxlgu5QCsZ3fSrtl9qhm2uoAHXNY8lio6M7DTLo2zhpQcNVfxPeRXloEOVweDVWXUfMdMRgKBzVa/ngnXDg8dKr3mhtInuQFB2jH0rIyTIeaKKqApFhfuVUuT8y/Wiirewup//Z") 38% 50% / cover; }
-  #card .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; opacity: 0; transition: opacity 1.6s ease; }
+    background: #1a2230 url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCrdlWsJgB/yzb+VR2kESXO6NApPcDttp0Uq4x1q1FKIUynybuOFzmsr9CrDSIPJuZJJmWSJ1AU8Lg0t5tm+eJg6nuKfbymZvLmcsQQztkHPtUskKKphiGxf4T19aaug0ZiN/qX/wB01NZk+fIvYKgx/wABoooWwMZYEjUGxxk1o2jMZxkk8nqaKKqQkf/Z") 38% 50% / cover; }
+  #previewControls { position:absolute; z-index:3; top:clamp(16px,4vw,48px); left:clamp(20px,4vw,60px); display:flex; flex-wrap:wrap; gap:9px; }
+  #previewControls:has(#tourBtn:disabled) { visibility:hidden; }
+  #tourBtn, #tourHUD button, #cinemaSetting { font:600 14px "Segoe UI",sans-serif; border:1px solid #ffffff73; border-radius:24px;
+    color:#fff; background:rgba(9,24,44,.89); cursor:pointer; padding:0 16px; height:44px; box-sizing:border-box; }
+  #tourBtn span { color:#91d9ff; margin-right:6px; }
+  #tourBtn:hover, #tourHUD button:hover { background:#20466c; }
+  #cinemaSetting:not([hidden]) { display:flex; align-items:center; gap:6px; }
+  #cinemaSetting input { width:17px; height:17px; accent-color:#106a98; margin:0; }
+  #tourHUD { position:fixed; z-index:15; inset:0; color:white; touch-action:none; }
+  #tourHUD nav { position:absolute; right:clamp(12px,3vw,44px); top:clamp(12px,3vw,38px); display:flex; gap:7px; }
+  #tourProgress { position:absolute; bottom:0; height:3px; width:100%; background:#93dfff; transform-origin:left; }
+  .touring #overlay, .cleanPreview #tourHUD > * { visibility:hidden; }
+  @media(max-width:720px),(max-height:520px) {
+    #cinemaSetting { display:none !important; }
+    #tourBtn, #tourHUD button { padding:0 12px; font-size:13px; }
+  }
+  #card .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 81% 50%; opacity: 0; transition: opacity 1.6s ease; }
+  #card .shot:last-of-type {object-fit:contain; background:#03101e;}
   #card .shot.on.in { opacity: 1; animation: drift 9s cubic-bezier(.25,.6,.35,1) backwards; }
   @keyframes drift { from { transform: scale(1.09); } }
   #card .scene::after { content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -37,11 +54,11 @@
   #card .body { margin: auto 0; padding-bottom: 28px; }
   #card .brands { display: flex; align-items: center; gap: 18px; }
   #card .brands a { display: block; border-radius: 6px; transition: opacity .15s; }
-  #card .brands .rl img { display: block; height: 38px; width: auto; }
+  #card .brands .rl img { display: block; height: 30px; width: auto; }
   #card .brands .x { width: 1px; height: 34px; background: var(--line); }
   #card a.brand img { display: block; height: 50px; width: auto; }
   #card .eyebrow { margin: 30px 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
-  #card h1 { margin: 0; font-family: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, "Helvetica Neue", Arial, sans-serif;
+  #card h1 { margin: 34px 0 0; font-family: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: clamp(36px, 3.4vw, 52px); line-height: 1.03; font-weight: 800; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
   #card .lede { margin: 18px 0 0; max-width: 44ch; font-size: 17px; line-height: 1.55; color: #26324a; text-wrap: pretty; }
   #card .about { margin: 12px 0 0; max-width: 48ch; font-size: 14px; line-height: 1.55; color: var(--muted); text-wrap: pretty; } #card .about b { color: var(--ink); font-weight: 600; }
@@ -65,7 +82,7 @@
     filter: drop-shadow(0 0 3px rgba(143,220,255,.9)) drop-shadow(0 0 10px rgba(143,220,255,.35)); }
   #load i::after { content: ''; position: absolute; right: 0; top: 50%; width: 4px; height: calc(var(--th) * .44); margin-top: calc(var(--th) * -.22); border-radius: 2px;
     background: #ffb84d; box-shadow: 0 0 8px 2px rgba(255,184,77,.9), 0 0 24px 6px rgba(255,120,40,.5); animation: pen .18s steps(2) infinite alternate; }
-  #load span { display: block; margin-bottom: 6px; font: 600 12px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .08em; text-transform: uppercase;
+  #load span { display: block; margin-bottom: 6px; font: 600 13px/1.2 "Segoe UI Variable Text", "Segoe UI", sans-serif;
     color: rgba(255,255,255,.78); text-shadow: 0 1px 6px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
   #load.ready span { color: #7ee2a2; }
   #load.ready i::after { background: #58c984; box-shadow: 0 0 8px 2px rgba(88,201,132,.9), 0 0 20px 4px rgba(88,201,132,.4); animation: none; }
@@ -109,9 +126,9 @@
   @media (hover: none), (pointer: coarse) { .hint .kb { display: none; } .hint .tc { display: inline; } }
   #card #status { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
   #card #status:empty { display: none; }   /* only used to say why a VR session could not start */
-  #card .partners { display: flex; align-items: center; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  #card .partners { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
   #card .partners .eu { height: 50px; width: auto; flex: none; }   /* as tall as the ENSURE logo: the EU emblem may not be smaller than the others */
-  #card .disclaimer { margin: 0; font-size: 10.5px; line-height: 1.45; color: #8a93a2; }
+  #card .disclaimer { margin: 0; font-size: 11px; line-height: 1.5; color: #8a93a2; max-width: 62ch; }
   #card .brands a:hover { opacity: .78; }
   #card .brands a:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
   /* the build stamp is white on the white card: highlight it (one click selects it all) to read it */
@@ -121,13 +138,13 @@
 
   /* a laptop with little height: everything a step smaller */
   @media (orientation: landscape) and (max-height: 760px) {
-    #card a.brand img { height: 44px; } #card .brands .rl img { height: 32px; } #card .eyebrow { margin-top: 20px; } #card h1 { font-size: clamp(32px, 3vw, 42px); }
+    #card a.brand img { height: 44px; } #card .brands .rl img { height: 25px; } #card h1 { margin-top: 22px; } #card h1 { font-size: clamp(32px, 3vw, 42px); }
     #card .lede { font-size: 15.5px; margin-top: 12px; } #card .facts { margin-top: 14px; } }
   /* a phone on its side: the picture keeps a narrow strip on the left, the card scrolls */
   @media (orientation: landscape) and (max-height: 560px) {
     #card { grid-template-columns: minmax(0, 1fr) min(460px, 60vw); }
     #card .panel { padding: 16px 22px 10px; }
-    #card a.brand img { height: 32px; } #card .brands .rl img { height: 24px; } #card .eyebrow { margin: 10px 0 6px; font-size: 11px; } #card .about { display: none; } #card h1 { font-size: 26px; }
+    #card a.brand img { height: 32px; } #card .brands .rl img { height: 19px; } #card h1 { margin-top: 12px; } #card .about { display: none; } #card h1 { font-size: 26px; }
     #card .lede { font-size: 13.5px; line-height: 1.5; margin-top: 8px; } #card .facts { margin-top: 10px; font-size: 12.5px; }
     #card .when { font-size: 17px; }
     #load { --th: 52px; --tw: 470px; bottom: 138px; left: 22px; right: 22px; } #load span { font-size: 11px; margin-bottom: 2px; }
@@ -142,7 +159,7 @@
     #card .panel { margin-top: -20px; border-radius: 20px 20px 0 0; box-shadow: 0 -16px 40px rgba(0,0,0,.35); padding: 26px 22px 12px; }
     #card figcaption { bottom: 38px; left: 22px; } #card .when { font-size: 19px; }
     #load { --th: 52px; --tw: 470px; bottom: 136px; left: 22px; right: 22px; } #load span { font-size: 11px; margin-bottom: 2px; }
-    #card a.brand img { height: 42px; } #card .brands .rl img { height: 30px; } #card .eyebrow { margin-top: 20px; } #card h1 { font-size: clamp(31px, 8.6vw, 42px); }
+    #card a.brand img { height: 42px; } #card .brands .rl img { height: 23px; } #card h1 { margin-top: 22px; } #card h1 { font-size: clamp(31px, 8.6vw, 42px); }
     #card .lede { font-size: 15.5px; }
     /* the way in stays on the first screen: who made it moves below the button */
     #card .body { display: flex; flex-direction: column; } #card .body > * { order: 0; }
@@ -198,7 +215,9 @@
   #hud { position: fixed; left: 14px; bottom: 12px; font-size: 13px; background: rgba(12,18,28,.62); padding: 8px 12px; border-radius: 8px; display: none; pointer-events: none; }
   #ui { position: fixed; right: 14px; bottom: 14px; width: min(47vw, 600px); border-radius: 12px; overflow: hidden; display: none; z-index: 4;
     box-shadow: 0 14px 44px rgba(0,0,0,.45); outline: 1px solid rgba(15,35,64,.35); }
+  #ui.bare { box-shadow: 0 0 0 200vmax #05070b !important; border-radius: 0; outline: none; }
   #ui.big { left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); width: min(94vw, 1000px, 128vh); box-shadow: 0 0 0 200vmax rgba(8,10,18,.45), 0 24px 80px rgba(0,0,0,.6); }
+  #ui.comparing canvas { touch-action:pan-y; }
   #ui canvas { width: 100%; height: auto; display: block; touch-action: manipulation; }
   @media (max-width: 720px) { #ui { width: calc(100vw - 20px); right: 10px; bottom: 10px; } }
   #uiInner { overflow: hidden; }
@@ -213,8 +232,10 @@
   #pad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 46px); gap: 5px; }
   #pad button { padding: 0; font-size: 20px; border-radius: 9px; background: rgba(15,35,64,.78); color: #fff; border: 1px solid rgba(255,255,255,.28); touch-action: none; }
   #pad button.on, #pad button:active { background: #8fdcff; color: #0f2340; }
+  @media (hover: hover) and (pointer: fine) { body:not(.touch) #pad { display: none; } }   /* a mouse and keyboard has WASD */
   #pad .u { grid-column: 2; grid-row: 1; } #pad .l { grid-column: 1; grid-row: 2; } #pad .d { grid-column: 2; grid-row: 2; } #pad .r { grid-column: 3; grid-row: 2; }
-  #legend { font-size: 12.5px; line-height: 1.75; background: rgba(12,18,28,.66); padding: 8px 12px; border-radius: 9px; pointer-events: none; }
+  #legend { font-size: 12.5px; line-height: 1.75; background: rgba(12,18,28,.66); padding: 8px 12px; border-radius: 9px; pointer-events: none; transition: opacity 1.2s; }
+  #legend.learnt { opacity: 0; }   /* the player knows the controls once the drone is up */
   #legend b { display: inline-block; min-width: 42px; color: #8fdcff; font-weight: 800; }
   /* a narrower window, where the panel is a side sheet: the legend sits above the pad, clear of the sheet */
   @media (max-width: 1100px) { #controls { flex-direction: column-reverse; align-items: flex-start; gap: 10px; } }
@@ -296,18 +317,128 @@
   #speech.on { opacity: 1; } #speech b { color: #c9a8ff; margin-right: 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
   #flash { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); background: rgba(160,30,24,.9); color: #fff; font-weight: 800; letter-spacing: .08em; text-align: center; max-width: 70vw;
     padding: 10px 22px; border-radius: 8px; display: none; pointer-events: none; font-size: 20px; }
+  /* Full-window 3D incident view, with the original panel restored on exit. */
+  .touring :is(#ui,#controls,#menuBtn,#cross,#lookPrompt,#mouseHint,#stick,#lookHint,#undo,#speech,#flash) { visibility:hidden !important; }
+  #tourBtn { background:#80f4dc; color:#05212c; border-color:#81e9df; font-weight:750; }
+  #tourBtn:hover { color:white; }
+  #tourBtn span { color:inherit; }
+  #tourHUD { font:500 17px/1.35 "Segoe UI",sans-serif; color:#f8fbff; }
+  #tourHUD [hidden] {display:none!important}
+  #tourHUD nav { z-index:6; }
+  #tourHUD button { background:#06192dda; border:1px solid #97c4dd77; border-radius:6px; min-height:44px; height:auto; transition:background .15s ease; }
+  #tourHUD button:hover,#tourHUD button.active { background:#16455a; border-color:#7efae3; color:white; }
+  #tourHUD button:focus-visible { outline:3px solid #f4c65a; outline-offset:3px }
+  #tourHUD button.startFull { background:#80f4dc; color:#071827; border-color:#80f4dc; font-weight:750 }
+  #tourHUD button.startFull:hover { background:#c2fdf6 }
+  #shotCaption {position:absolute; inset:auto 0 0; box-sizing:border-box; padding:16vh 5vw 7vh; pointer-events:none; background:linear-gradient(transparent,#030e1bd9 76%,#030f1aef); text-shadow:0 2px 6px #0006}
+  #shotTag,#dispatchLog b,#incidentBoard .eyebrow {color:#81f5df; display:block; font:600 clamp(13px,1.08vw,17px)/1.4 'Segoe UI',sans-serif; margin-bottom:.45em }
+  #shotTitle,#incidentQuestion {font:700 clamp(23px,min(3.2vw,5.1vh),60px)/1.1 'Montserrat','Segoe UI',sans-serif; letter-spacing:-.04em; max-width:32em; text-wrap:balance; margin:0}
+  #shotText:not(:empty) {font-size:clamp(16px,1.65vw,32px); margin-top:.5em}
+  #tourHUD.inChoice #shotCaption {display:none}
+  #tourHUD.inChoice:not(.inMap) {background:linear-gradient(90deg,#020e1bf5 0%,#041424bd 35%,transparent 72%)}
+  @media (orientation:landscape) {
+    #tourHUD.inChoice.mateChoice:not(.inMap) {background:linear-gradient(270deg,#020e1bf5 0%,#041424bd 35%,transparent 72%)}
+    #tourHUD.mateChoice #incidentBoard {left:auto;right:0}
+  }
+  #incidentLayer,#sitePins,#routes { position:absolute; inset:0; width:100%;height:100%;pointer-events:none }
+  #tourHUD .pin {position:absolute;display:flex;flex-direction:column;align-items:center;padding:0;background:none;border:none; min-width:46px; gap:4px; color:var(--pin);border-radius:0}
+  #tourHUD .pin:disabled {pointer-events:none;opacity:1}
+  #tourHUD .pin:enabled {pointer-events:auto}
+  #tourHUD .pin b { background:#061321; border:2px solid; border-radius:50%; font:700 clamp(21px,2.4vw,36px)/1.74 'Segoe UI'; width:1.75em;box-shadow:0 3px 22px #0007 }
+  #tourHUD .pin span:not(:empty) {background:#061321; padding:5px 10px; font:700 clamp(11px,1vw,17px)/1.1 'Segoe UI',sans-serif;letter-spacing:.04em}
+  #tourHUD .pin:is(.selected,:enabled:hover) b {background:var(--pin);border-color:#f7fdff; color:#071824;box-shadow:0 0 0 7px #ffffff38,0 0 22px var(--pin)}
+  #tourHUD.inMap {cursor:grab} #tourHUD.inMap:active {cursor:grabbing}
+  #incidentBoard {position:absolute;z-index:4; left:0;top:50%;transform:translateY(-50%);box-sizing:border-box; padding:28px 5vw; width:min(55%,840px);max-height:87%; overflow:auto; touch-action:pan-y;cursor:auto}
+  #incidentHint {color:#d2e3ed;margin:.6em 0 1.1em;font-size:clamp(15px,1.3vw,22px);max-width:49em}
+  #incidentChoices,#incidentActions {display:flex;gap:10px}
+  #incidentChoices {flex-direction:column; counter-reset:decision}
+  #incidentChoices button {text-align:left; font-size:clamp(15px,1.2vw,21px);line-height:1.35; padding:15px 20px; font-weight:580; white-space:pre-wrap; background-color:#091c2fdf}
+  #tourHUD:not(.inMap) #incidentChoices button::before {counter-increment:decision;content:counter(decision); font-family:Consolas,monospace; margin-right:12px; color:#80f4dc}
+  .inMap #incidentBoard {bottom:0; top:auto; transform:none; padding:2vh 4.5vw 3.2vh; width:100%;background:linear-gradient(175deg,#031322e8,#03111ff7 48%); border-top:1px solid #9deafa44;max-height:54vh}
+  .inMap #incidentQuestion {font-size:clamp(22px,min(3vw,4.4vh),53px)}
+  .inMap #incidentChoices {flex-direction:row}
+  .inMap #incidentHint {max-width:none}
+  #tourHUD .pin.selected {background:transparent}
+  .inMap #incidentBoard {overscroll-behavior:contain}
+  .inMap #incidentChoices button.active {box-shadow:inset 4px 0 #80f4dc}
+  .inMap #incidentChoices button {flex:1}
+  .inMap #incidentActions:not(:empty) {margin-top:12px;flex-wrap:wrap}
+  #tourHUD #orbit {position:absolute;top:clamp(12px,3vw,38px);left:clamp(12px,3vw,44px);z-index:3}
+  .compareMode #incidentHint, .compareMode #incidentQuestion {display:none}
+  #dispatchLog:not(:empty) {display:grid;grid-template-columns:1fr 1fr;gap:3vw;padding:.15em 0 .85em;font-size:clamp(15px,1.17vw,23px)}
+  #dispatchLog b {text-transform:none;letter-spacing:.02em}
+  #dispatchLog section:last-child b {color:#ffd58b}
+  #incidentActions .startFull {margin-left:auto}
+  .trainingLink {color:inherit;font-weight:650;text-underline-offset:4px}
+  .trainingLink:focus-visible {outline:3px solid #f4c65a;outline-offset:3px}
+  #incidentActions .trainingLink {display:inline-flex;align-items:center;color:#80f4dc;min-height:44px;padding:0 10px;font:600 14px "Segoe UI",sans-serif}
+  #tourProgress {z-index:8;background:#80f4dc}
+  @media(max-width:740px),(max-height:545px) {
+    #tourHUD nav {gap:5px; right:10px;top:10px}
+    #tourHUD button {padding:0 10px;font-size:13px}
+    #tourHUD #orbit {top:10px;left:10px}
+    #incidentChoices button {padding:8px 11px;font-size:14px}
+    #incidentChoices,#incidentActions {gap:6px}
+    #incidentHint {margin:.3em 0 .55em;font-size:14px}
+    #tourHUD .pin span {display:none}
+    #incidentBoard {padding:14px 3vw; width:60%;max-height:96%}
+    .inMap #incidentBoard {padding:12px 3vw; max-height:56vh}
+    .inMap #incidentChoices button {text-align:center; font-size:13px}
+    #dispatchLog:not(:empty) {font-size:14px}
+    .inMap #incidentActions:not(:empty) {margin-top:6px}
+    #shotCaption {padding-bottom:5vh}
+  }
+  @media(max-width:670px) and (orientation:portrait) {
+    #tourHUD.inChoice:not(.inMap) {background:linear-gradient(transparent 25%,#03101eda 52%,#03101efd)}
+    #incidentBoard {transform:none;top:auto;bottom:0;width:100%;max-height:60vh;padding:18px 5vw calc(20px + env(safe-area-inset-bottom))}
+    .inMap #incidentChoices button {font-size:12px;white-space:normal; padding:6px 5px}
+    #tourHUD.compareMode #incidentChoices {flex-direction:column}
+    #tourHUD.compareMode #incidentChoices button {text-align:left;font-size:14px;padding:8px}
+    #dispatchLog:not(:empty) {grid-template-columns:1fr;gap:10px}
+    #incidentActions .startFull {margin:0;flex:1 0 100%;min-height:44px}
+    .inMap #incidentActions button {flex-grow:1}
+  }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
+<div id="tourHUD" hidden>
+  <div id="incidentLayer" hidden>
+    <svg id="routes" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path id="oldPath" stroke="#ffe0a2" stroke-width="3" stroke-dasharray="6 6"/>
+      <path id="teamBase" stroke="#031225" stroke-width="8"/>
+      <path id="teamPath" pathLength="1" stroke-dasharray="1" stroke="#73ffe3" stroke-width="4"/>
+      <circle id="teamDot" r="8" fill="#68fce1" stroke="white" stroke-width="2"/>
+    </svg>
+    <div id="sitePins"></div>
+  </div>
+  <div id="shotCaption" aria-live="polite">
+    <strong id="shotTag"></strong><div id="shotTitle"></div><div id="shotText"></div>
+  </div>
+  <button id="orbit" hidden>See the street</button>
+  <section id="incidentBoard" aria-labelledby="incidentQuestion" hidden>
+    <h2 id="incidentQuestion"></h2>
+    <p id="incidentHint" aria-live="polite"></p>
+    <div id="dispatchLog" aria-live="polite"></div>
+    <div id="incidentChoices"></div>
+    <div id="incidentActions"></div>
+  </section>
+  <nav aria-label="Preview controls">
+    <button id="pauseTour">Pause</button>
+    <button id="cleanTour" title="Tap anywhere to bring back the controls">Hide controls</button>
+    <button id="endTour">Exit preview</button>
+  </nav>
+  <div id="tourProgress"></div>
+</div>
 <div id="overlay">
   <div id="card">
     <figure class="scene">
-      <img class="shot on" src="assets/brand/start-street.jpg" alt="" decoding="async" onload="this.classList.add('in')" data-cap="&lt;b&gt;Forty minutes after&lt;/b&gt; a magnitude 7.2 earthquake">
-      <img class="shot" style="object-position: 62% 40%" src="assets/brand/start-aftershock.jpg" alt="" decoding="async" fetchpriority="low" onload="this.classList.add('in')" data-cap="&lt;b&gt;Read the damage&lt;/b&gt; before the aftershock">
+      <img class="shot on" style="object-position: 62% 50%" src="assets/brand/start-aftershock.jpg" alt="" decoding="async" onload="this.classList.add('in')" data-cap="&lt;b&gt;The parapet gives way.&lt;/b&gt; Is the pavement clear?">
+      <img class="shot" style="object-position: 47% 50%" src="assets/brand/one-fire.jpg" alt="" decoding="async" fetchpriority="low" onload="this.classList.add('in')" data-cap="&lt;b&gt;A sound under the rubble?&lt;/b&gt; Listen again.">
+      <img class="shot" style="object-position: 50% 50%" src="assets/brand/one-decision.jpg" alt="" decoding="async" fetchpriority="low" onload="this.classList.add('in')" data-cap="&lt;b&gt;Help is on the way.&lt;/b&gt; Where do you send the crew?">
       <img class="shot" style="object-position: 50% 50%" src="assets/brand/start-dusk.jpg" alt="" decoding="async" fetchpriority="low" onload="this.classList.add('in')" data-cap="&lt;b&gt;Six hours later,&lt;/b&gt; the street at dusk">
       <div id="load" role="status"><span id="loadText">Loading…</span><div class="track"><i id="loadFill"></i></div></div><script>window.__loadT0 = performance.now();</script>
-      <figcaption><span class="tag"><svg viewBox="0 0 16 16"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg>Real-time 3D, running in your browser</span><span class="when" id="shotCap"><b>Forty minutes after</b> a magnitude 7.2 earthquake</span></figcaption>
+      <figcaption><span class="when" id="shotCap"><b>The parapet gives way.</b> Is the pavement clear?</span></figcaption>
     </figure>
     <script>
       // the pictures cross-fade every seven seconds, each easing in; it stops once the scenario starts
@@ -326,14 +457,13 @@
     <main class="panel">
       <div class="body">
         <div class="brands">
-          <a class="rl" href="https://read-lab.eu/" target="_blank" rel="noopener" title="ReadLab website"><img src="assets/brand/readlab.png" alt="ReadLab, Research Innovation and Development Lab"></a>
+          <a class="rl" href="https://read-lab.eu/" target="_blank" rel="noopener" title="ReadLab website"><img src="assets/brand/readlab-mark.png" alt="ReadLab, Research Innovation and Development Lab"></a>
           <span class="x" aria-hidden="true"></span>
           <a class="brand" href="https://ensure-project.eu/" target="_blank" rel="noopener" title="ENSURE project website"><img src="assets/brand/ensure.jpg" alt="ENSURE"></a>
         </div>
-        <p class="eyebrow">Interactive training simulation</p>
         <h1>Earthquake: the first street</h1>
         <p class="lede">Forty minutes after a major earthquake, you are the first responder on a damaged street. Inspect three buildings, decide which are safe to enter, and act before the aftershock.</p>
-        <p class="about">Made for <b>ENSURE</b>, an Erasmus+ project that prepares firefighters and first responders for natural disasters.</p>
+        <p class="about">Made for <a class="trainingLink" href="https://vle.ensure-project.eu/" target="_blank" rel="noopener noreferrer">ENSURE</a>, an Erasmus+ project that prepares firefighters and first responders for natural disasters.</p>
         <ul class="facts">
           <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.4 1.6"/></svg>10 minutes</li>
           <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8"/></svg>Narrated: sound on</li>
@@ -367,7 +497,7 @@
         <img class="eu" src="assets/brand/eu-cofunded.png" alt="Co-funded by the European Union">
         <p class="disclaimer">Co-funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Education and Culture Executive Agency (EACEA). Neither the European Union nor EACEA can be held responsible for them.</p>
       </footer>
-      <div id="build" title="Build version">v3-easy · 2026-12-16 19:01 · 919f668</div>
+      <div id="build" title="Build version">v5-one-team · 2026-12-22 14:42 · bcfe0b4</div>
     </main>
   </div>
 </div>
@@ -399,7 +529,7 @@
 <button id="undo">↶  Undo</button>
 <div id="ui"></div>
 <div id="flash">AFTERSHOCK</div>
-<script type="module" src="./js/app.js?v=d5d908845c"></script>
+<script type="module" src="./js/app.js?v=ade1edb3ab"></script>
 <!-- Character models: Microsoft Rocketbox Avatar Library.
 MIT License
 
